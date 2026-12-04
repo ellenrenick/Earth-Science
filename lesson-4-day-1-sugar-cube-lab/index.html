@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 4, Day 70: Sugar-Cube Weathering Lab</title>
+<style>
+:root{--navy:#102a43;--orange:#c05621;--sky:#eef5fb;--ink:#1f2933;--mute:#52606d;--ok:#2f855a;--bad:#c53030;--sugar:#fffdf7;--water:#8ecae6}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:12px 24px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(18px,2.4vw,28px);margin:0}
+header .sub{font-size:14px;opacity:.85}
+.badge{background:#fff3bf;color:#7c2d12;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+nav.dots{display:flex;gap:6px;padding:10px 24px;background:var(--sky);overflow-x:auto}
+nav.dots button{flex:1 0 auto;border:2px solid transparent;background:#fff;color:var(--navy);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer;min-width:84px}
+nav.dots button.done{background:#d9e8f5}
+nav.dots button.on{border-color:var(--orange);background:#fff3bf}
+main{max-width:1200px;margin:0 auto;padding:20px 24px 100px}
+.step{display:none}.step.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.kicker{color:var(--orange);font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase}
+h2{font-size:clamp(26px,4vw,44px);margin:4px 0 12px;color:var(--navy)}
+.big{font-size:clamp(18px,2.2vw,26px);line-height:1.45}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--sky);border-left:6px solid var(--navy);border-radius:10px;padding:14px 18px;margin:12px 0}
+.panel.nb{background:#fff8e6;border-left-color:var(--orange)}
+.panel h3{margin:0 0 6px;font-size:18px}
+.panel ul,.panel ol{margin:6px 0 0;padding-left:22px}
+.panel li{margin:4px 0}
+.stage{background:#fff;border:2px solid #d9e2ec;border-radius:14px;padding:8px;text-align:center}
+.stage svg{width:100%;max-height:360px}
+button.btn{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:17px;font-weight:700;cursor:pointer;margin:4px 6px 4px 0}
+button.btn.alt{background:var(--orange)}
+button.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+button.btn:disabled{opacity:.45;cursor:default}
+.clock{font-variant-numeric:tabular-nums;font-size:clamp(34px,5vw,60px);font-weight:800;color:var(--navy);margin:6px 0}
+.note{font-size:14px;color:var(--mute);margin:4px 0}
+.reveal{display:none;background:#e6f4ea;border-left:6px solid var(--ok);border-radius:10px;padding:10px 16px;margin:10px 0;font-size:clamp(17px,2vw,22px)}
+.reveal.show{display:block}
+.pill{display:inline-block;border-radius:999px;padding:2px 12px;font-weight:700;color:#fff}
+.pill.m{background:#2b6cb0}.pill.c{background:#b7791f}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.card{background:#fff;border:2px solid var(--navy);border-radius:10px;padding:10px 14px;font-size:18px;font-weight:600;cursor:pointer}
+.card.sel{background:#fff3bf;border-color:var(--orange)}
+.card.right{background:#e6f4ea;border-color:var(--ok);cursor:default}
+.card.wrong{background:#fde8e8;border-color:var(--bad)}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bin{border:3px dashed var(--navy);border-radius:12px;min-height:130px;padding:10px;background:#fff}
+.bin h3{margin:0 0 6px}
+.bin .card{display:inline-block;margin:3px}
+.bin button{width:100%}
+.qlist{font-size:clamp(18px,2.2vw,26px);line-height:1.5}
+.qlist li{margin:10px 0}
+footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid #d9e2ec;display:flex;justify-content:space-between;align-items:center;padding:10px 24px;gap:10px}
+footer .count{color:var(--mute);font-weight:600}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:4px}
+.shake{transform-box:fill-box;transform-origin:center}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Tearing Down: Weathering and Erosion Labs</h1><div class="sub">Lesson 4 · Day 70 · Unit 5: Earth's Changing Surface · Focus: How do weathering and erosion break rock down and move it away?</div></div>
+  <div class="badge">Notebook pages 90-91</div>
+</header>
+<nav class="dots" id="dots"></nav>
+<main>
+
+<!-- 1 DO NOW -->
+<section class="step" id="do-now">
+  <div class="kicker">Step 1 · Do Now · Notebook page 90</div>
+  <h2>Do Now</h2>
+  <div class="grid">
+    <div>
+      <p class="big">Look at a <b>cracked sidewalk</b> and an <b>old limestone statue</b> with a worn-away face.</p>
+      <p class="big">What happened to the rock in each picture?<br>Was the rock <b>broken</b>, <b>dissolved</b>, or <b>carried away</b>?</p>
+      <div class="panel nb"><h3>In your notebook</h3>
+        <ul>
+          <li>Title: <b>L4 Weathering and Erosion</b>. Add it to your table of contents.</li>
+          <li>Write your Do Now answer on the <b>first two lines of page 90</b>.</li>
+          <li>Glue in the <b>Sugar-cube lab data table</b> below the Do Now.</li>
+        </ul></div>
+    </div>
+    <div class="stage">
+      <svg viewBox="0 0 520 300" role="img" aria-label="A cracked sidewalk and a worn limestone statue">
+        <rect width="520" height="300" fill="#e0f2fe"/>
+        <!-- sidewalk -->
+        <rect x="0" y="210" width="250" height="90" fill="#b8bcc2"/>
+        <rect x="0" y="210" width="250" height="10" fill="#9aa0a6"/>
+        <path d="M120 210 L128 232 L116 250 L130 272 L122 300" stroke="#3b3f45" stroke-width="5" fill="none" stroke-linejoin="round"/>
+        <path d="M128 232 L150 238 M116 250 L98 256" stroke="#3b3f45" stroke-width="3" fill="none"/>
+        <path d="M125 208 q-8 -22 4 -34 M126 208 q10 -18 -2 -30" stroke="#4d8f3a" stroke-width="4" fill="none"/>
+        <text x="125" y="40" text-anchor="middle" font-size="20" font-weight="700" fill="#102a43">Cracked sidewalk</text>
+        <!-- statue -->
+        <rect x="320" y="240" width="150" height="40" rx="3" fill="#d6d0c4"/>
+        <rect x="345" y="130" width="100" height="112" rx="10" fill="#e3ddd0"/>
+        <circle cx="395" cy="100" r="42" fill="#e3ddd0"/>
+        <ellipse cx="395" cy="108" rx="24" ry="16" fill="#cfc8b9"/>
+        <circle cx="383" cy="94" r="4" fill="#bdb5a4"/><circle cx="410" cy="96" r="3" fill="#bdb5a4"/>
+        <path d="M392 100 q4 8 -2 12" stroke="#bdb5a4" stroke-width="3" fill="none"/>
+        <circle cx="358" cy="190" r="5" fill="#cfc8b9"/><circle cx="430" cy="160" r="4" fill="#cfc8b9"/><circle cx="410" cy="215" r="6" fill="#cfc8b9"/>
+        <text x="395" y="40" text-anchor="middle" font-size="20" font-weight="700" fill="#102a43">Worn limestone statue</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 2 STATION A -->
+<section class="step" id="station-a">
+  <div class="kicker">Step 2 · Station A · Notebook page 90</div>
+  <h2>Station A: Shake the cube</h2>
+  <div class="grid">
+    <div>
+      <p class="big">Shake a <b>whole cube</b> in a jar for <b>1 minute</b>. Then <b>count the pieces</b>.</p>
+      <div class="panel"><h3>Safety and setup</h3><ul><li>Lid on tight before shaking.</li><li>One shaker per group; trade at 30 seconds.</li><li>Pour the contents on a paper plate to count.</li></ul></div>
+      <button class="btn alt" id="aStart">Start 1-minute shake</button>
+      <button class="btn ghost" id="aFast">Quick preview (10 s)</button>
+      <button class="btn ghost" id="aReset">Reset</button>
+      <div class="clock" id="aClock">1:00</div>
+      <div class="panel nb"><h3>Record on page 90 (data table)</h3><ul><li>Treatment: shaken whole cube</li><li>Result: <b>number of pieces</b> you counted</li></ul></div>
+      <button class="btn" data-reveal="aRev">Reveal: what type of weathering?</button>
+      <div class="reveal" id="aRev"><span class="pill m">Mechanical</span> The cube was <b>broken into smaller pieces</b>. It is still sugar. Nothing about it changed except size, just like frost wedging or abrasion on rock.</div>
+    </div>
+    <div class="stage">
+      <svg viewBox="0 0 260 340" id="aSvg" role="img" aria-label="Animated jar with a sugar cube being shaken">
+        <g id="aJar" class="shake">
+          <rect x="45" y="40" width="170" height="30" rx="6" fill="#64748b"/>
+          <rect x="55" y="70" width="150" height="220" rx="18" fill="#e0f2fe" fill-opacity=".55" stroke="#475569" stroke-width="5"/>
+          <g id="aPieces"></g>
+          <g id="aCube"><g id="aCubeInner"></g></g>
+        </g>
+        <text x="130" y="320" text-anchor="middle" font-size="13" fill="#52606d">Animation shows the idea. Count YOUR cube's pieces.</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 3 STATION B -->
+<section class="step" id="station-b">
+  <div class="kicker">Step 3 · Station B · Notebook page 90</div>
+  <h2>Station B: Crush it, then add water</h2>
+  <div class="grid">
+    <div>
+      <p class="big"><b>Crush</b> a cube, place the pieces in <b>water</b>, and <b>time how long they take to disappear</b>.</p>
+      <p class="note">Use the real stopwatch for your data. The animation is sped up.</p>
+      <button class="btn alt" data-sim="bPlay">Play animation (sped up)</button>
+      <div class="clock" id="bClock">0:00.0</div>
+      <button class="btn" data-sw="b-start">Start stopwatch</button>
+      <button class="btn ghost" data-sw="b-stop">Stop</button>
+      <button class="btn ghost" data-sw="b-reset">Reset</button>
+      <div class="panel nb"><h3>Record on page 90</h3><ul><li>Treatment: crushed cube in water</li><li>Time: how long until the pieces disappear</li></ul></div>
+      <button class="btn" data-reveal="bRev">Reveal: what type of weathering?</button>
+      <div class="reveal" id="bRev"><span class="pill c">Chemical</span> The sugar <b>dissolved</b> in water. Dissolving changes the rock itself, like water dissolving limestone.</div>
+    </div>
+    <div class="stage"><svg viewBox="0 0 260 320" id="bSvg" role="img" aria-label="Animated beaker with crushed sugar dissolving"></svg></div>
+  </div>
+</section>
+
+<!-- 4 STATION C -->
+<section class="step" id="station-c">
+  <div class="kicker">Step 4 · Station C · Notebook page 90</div>
+  <h2>Station C: Whole cube in water</h2>
+  <div class="grid">
+    <div>
+      <p class="big">Place a <b>whole cube</b> in water and <b>time how long it takes to disappear</b>.</p>
+      <p class="note">Use the real stopwatch for your data. The animation is sped up.</p>
+      <button class="btn alt" data-sim="cPlay">Play animation (sped up)</button>
+      <div class="clock" id="cClock">0:00.0</div>
+      <button class="btn" data-sw="c-start">Start stopwatch</button>
+      <button class="btn ghost" data-sw="c-stop">Stop</button>
+      <button class="btn ghost" data-sw="c-reset">Reset</button>
+      <div class="panel nb"><h3>Record on page 90</h3><ul><li>Treatment: whole cube in water</li><li>Time: how long until it disappears</li></ul></div>
+      <button class="btn" data-reveal="cRev">Reveal: what type of weathering?</button>
+      <div class="reveal" id="cRev"><span class="pill c">Chemical</span> It dissolved in water too. But why did it take a different amount of time than Station B?</div>
+    </div>
+    <div class="stage"><svg viewBox="0 0 260 320" id="cSvg" role="img" aria-label="Animated beaker with a whole sugar cube dissolving"></svg></div>
+  </div>
+</section>
+
+<!-- 5 COMPARE -->
+<section class="step" id="compare">
+  <div class="kicker">Step 5 · Compare B and C · Notebook page 90</div>
+  <h2>Why did the crushed cube dissolve faster?</h2>
+  <p class="big">Predict first. Then race them.</p>
+  <div class="grid">
+    <div class="stage">
+      <svg viewBox="0 0 540 320" id="rSvg" role="img" aria-label="Two beakers racing: crushed sugar and a whole cube"></svg>
+      <button class="btn alt" id="rPlay">Race them (sped up)</button>
+      <div class="legend"><span>Left: crushed (Station B)</span><span>Right: whole (Station C)</span></div>
+    </div>
+    <div>
+      <div class="panel nb"><h3>In your notebook, "Compare stations B and C"</h3><p style="margin:0">Answer in a complete sentence: <b>Why did the crushed cube dissolve faster?</b></p></div>
+      <button class="btn" id="saToggle">Show surface area</button>
+      <div class="stage" id="saBox" style="display:none;margin-top:10px">
+        <svg viewBox="0 0 520 200" role="img" aria-label="Whole cube has less exposed surface than crushed pieces">
+          <rect x="40" y="40" width="120" height="120" fill="var(--sugar)" stroke="#c05621" stroke-width="6"/>
+          <text x="100" y="185" text-anchor="middle" font-size="15" font-weight="700">Whole: less surface</text>
+          <g id="saPieces"></g>
+          <text x="380" y="185" text-anchor="middle" font-size="15" font-weight="700">Crushed: much more surface</text>
+        </svg>
+      </div>
+      <button class="btn" data-reveal="rRev">Reveal answer</button>
+      <div class="reveal" id="rRev"><b>More surface area means faster weathering.</b> Crushing the cube added surface area, so water touched much more sugar at once.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 TWO KINDS -->
+<section class="step" id="two-kinds">
+  <div class="kicker">Step 6 · Two kinds of weathering</div>
+  <h2>Break it or change it?</h2>
+  <div class="grid">
+    <div>
+      <div class="panel"><h3><span class="pill m">Mechanical</span> weathering breaks it</h3><p style="margin:0" class="big">Breaks rock into smaller pieces <b>without changing what it is</b>: frost wedging, roots, abrasion.</p></div>
+      <div class="panel" style="border-left-color:#b7791f"><h3><span class="pill c">Chemical</span> weathering changes it</h3><p style="margin:0" class="big">Changes the rock itself: <b>dissolving in water, rusting, acid rain</b>.</p></div>
+      <div class="panel"><h3>Erosion is the next step</h3><p style="margin:0" class="big">Water, wind, ice, or gravity <b>carry the pieces away</b>.</p></div>
+    </div>
+    <div>
+      <p class="big" style="margin-top:0"><b>Sort it:</b> tap a card, then tap a box.</p>
+      <div class="cards" id="sortCards"></div>
+      <div class="bins">
+        <div class="bin"><h3><span class="pill m">Mechanical</span></h3><div id="binM"></div><button class="btn ghost" data-bin="M">Put card here</button></div>
+        <div class="bin"><h3><span class="pill c">Chemical</span></h3><div id="binC"></div><button class="btn ghost" data-bin="C">Put card here</button></div>
+      </div>
+      <p class="note" id="sortMsg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 READING -->
+<section class="step" id="reading">
+  <div class="kicker">Step 7 · Day 70 Reading · Notebook page 91</div>
+  <h2>Read from your textbook</h2>
+  <div class="grid">
+    <div>
+      <div class="panel"><h3>Read Module 5, Lesson 1: Weathering</h3><p class="big" style="margin:0"><b>Pages 112-118</b><br>Read first (about 26 minutes). Then answer the questions (about 5 minutes).</p></div>
+      <div class="clock" id="rdClock">26:00</div>
+      <div id="rdPhase" class="note" style="font-weight:700;font-size:18px">Phase 1: Read</div>
+      <button class="btn alt" id="rdStart">Start reading timer</button>
+      <button class="btn ghost" id="rdPause">Pause</button>
+      <button class="btn ghost" id="rdSkip">Skip to questions</button>
+      <button class="btn ghost" id="rdReset">Reset</button>
+      <div class="panel nb"><h3>In your notebook, page 91</h3><p style="margin:0">Under <b>Reading questions</b>, <b>copy each question</b>, then answer it in a <b>complete sentence</b>.</p></div>
+    </div>
+    <div class="panel">
+      <h3>Reading questions</h3>
+      <ol class="qlist">
+        <li>What is weathering?</li>
+        <li>Name two causes of mechanical weathering.</li>
+        <li>How is chemical weathering different?</li>
+        <li>Why does more surface area make rock weather faster?</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 8 EXIT -->
+<section class="step" id="exit-ticket">
+  <div class="kicker">Step 8 · Exit ticket · Notebook page 91</div>
+  <h2>Exit ticket</h2>
+  <p class="big" style="font-size:clamp(22px,3vw,34px)"><b>Mechanical or chemical weathering?<br>Explain one example of each.</b></p>
+  <div class="panel nb"><h3>In your notebook</h3><p style="margin:0">Write your answer in the <b>Exit ticket box on page 91</b>.</p></div>
+  <div class="panel"><h3>Use what you learned today</h3><ul><li>Station A (shaking) broke the cube into smaller pieces.</li><li>Stations B and C: sugar dissolving in water.</li><li>Surface area changes how fast weathering works.</li></ul></div>
+  <p class="note">Tomorrow (Day 71): stream table erosion lab, notebook pages 92-93.</p>
+</section>
+
+</main>
+<footer>
+  <button class="btn ghost" id="back">← Back</button>
+  <span class="count" id="count"></span>
+  <button class="btn" id="next">Next →</button>
+</footer>
+
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg';
+var steps=[['do-now','Do Now'],['station-a','A: Shake'],['station-b','B: Crushed'],['station-c','C: Whole'],['compare','Compare'],['two-kinds','Two kinds'],['reading','Reading'],['exit-ticket','Exit ticket']];
+var cur=0,anims={};
+function $(i){return document.getElementById(i)}
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function clamp(x){return Math.max(0,Math.min(1,x))}
+function ease(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2}
+function mmss(ms){var s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function stopwatchFmt(ms){var t=Math.floor(ms/100)/10,m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)}
+
+/* generic animation runner */
+function run(key,dur,onFrame,onEnd){
+  stopAnim(key);var t0=performance.now(),id;
+  function f(now){var p=clamp((now-t0)/dur);onFrame(p,now-t0);if(p<1){id=requestAnimationFrame(f);anims[key]=id}else{delete anims[key];if(onEnd)onEnd()}}
+  id=requestAnimationFrame(f);anims[key]=id;
+}
+function stopAnim(key){if(anims[key]){cancelAnimationFrame(anims[key]);delete anims[key]}}
+function stopAll(){for(var k in anims)stopAnim(k)}
+
+/* navigation */
+function buildNav(){
+  var d=$('dots');d.innerHTML='';
+  steps.forEach(function(s,i){var b=document.createElement('button');b.textContent=(i+1)+'. '+s[1];b.onclick=function(){go(i)};d.appendChild(b)});
+}
+function go(i){
+  cur=Math.max(0,Math.min(steps.length-1,i));
+  steps.forEach(function(s,k){$(s[0]).classList.toggle('on',k===cur)});
+  var bs=$('dots').children;
+  for(var k=0;k<bs.length;k++){bs[k].className=k===cur?'on':(k<cur?'done':'')}
+  bs[cur].scrollIntoView({inline:'center',block:'nearest'});
+  $('back').disabled=cur===0;$('next').disabled=cur===steps.length-1;
+  $('count').textContent='Step '+(cur+1)+' of '+steps.length;
+  try{history.replaceState(null,'','#'+steps[cur][0])}catch(e){location.hash=steps[cur][0]}
+  window.scrollTo(0,0);
+  if(steps[cur][0]!=='reading')pauseReading();
+  stopAll();resetStageFor(steps[cur][0]);
+}
+$('back').onclick=function(){go(cur-1)};
+$('next').onclick=function(){go(cur+1)};
+document.addEventListener('keydown',function(e){
+  if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);
+  if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+});
+window.addEventListener('hashchange',function(){var h=location.hash.slice(1);for(var i=0;i<steps.length;i++)if(steps[i][0]===h&&i!==cur)go(i)});
+
+/* reveal buttons */
+document.querySelectorAll('[data-reveal]').forEach(function(b){b.onclick=function(){var r=$(b.getAttribute('data-reveal'));r.classList.toggle('show');b.textContent=r.classList.contains('show')?'Hide':(b.getAttribute('data-orig')||b.textContent)};b.setAttribute('data-orig',b.textContent)});
+
+/* ---------- Station A: shake ---------- */
+var A_N=9,aPieces=[],aReady=false;
+function drawCube(g,size,cx,cy,rot){
+  g.innerHTML='';
+  var h=size/2,d=size*.28;
+  var grp=el('g',{transform:'translate('+cx+' '+cy+') rotate('+(rot||0)+')'},g);
+  el('polygon',{points:(-h)+','+(-h+d)+' '+(-h+d)+','+(-h)+' '+(h+d)+','+(-h)+' '+h+','+(-h+d),fill:'#fff',stroke:'#94a3b8','stroke-width':2},grp);
+  el('rect',{x:-h,y:-h+d,width:size,height:size,fill:'#fffdf7',stroke:'#94a3b8','stroke-width':2},grp);
+  el('polygon',{points:(h)+','+(-h+d)+' '+(h+d)+','+(-h)+' '+(h+d)+','+(h-d)+' '+h+','+h,fill:'#e8e4d8',stroke:'#94a3b8','stroke-width':2},grp);
+  for(var i=0;i<6;i++)el('circle',{cx:rnd(-h+4,h-4),cy:rnd(-h+d+4,h-4),r:1.2,fill:'#cbd5e1'},grp);
+}
+function resetA(){
+  $('aPieces').innerHTML='';aPieces=[];
+  drawCube($('aCubeInner'),70,130,248,0);
+  $('aJar').removeAttribute('transform');$('aClock').textContent='1:00';
+  $('aStart').disabled=false;$('aFast').disabled=false;
+}
+function runA(dur){
+  resetA();$('aStart').disabled=true;$('aFast').disabled=true;
+  var thr=[];for(var i=0;i<A_N;i++)thr.push((i+1)/(A_N+1));
+  var shown=0,dustN=0;
+  run('a',dur,function(p,ms){
+    var amp=p<1?9:0,sx=Math.sin(ms/55)*amp,sy=Math.cos(ms/40)*amp*.6;
+    $('aJar').setAttribute('transform','translate('+sx+' '+sy+') rotate('+Math.sin(ms/70)*amp*.4+' 130 190)');
+    var size=70*(1-.55*ease(p));
+    drawCube($('aCubeInner'),size,130,285-size/2,Math.sin(ms/90)*8);
+    while(shown<A_N&&p>thr[shown]){
+      var s=rnd(10,20);
+      var g=el('g',{transform:'translate('+rnd(80,180)+' '+(285-s/2)+') rotate('+rnd(0,60)+')'},$('aPieces'));
+      el('rect',{x:-s/2,y:-s/2,width:s,height:s*rnd(.6,1),fill:'#fffdf7',stroke:'#94a3b8','stroke-width':2},g);
+      shown++;
+    }
+    var dust=Math.floor(p*40);
+    while(dustN<dust){el('circle',{cx:rnd(75,185),cy:rnd(255,284),r:rnd(1,2.2),fill:'#cbd5e1'},$('aPieces'));dustN++}
+    $('aClock').textContent=mmss(dur*(1-p)*(dur<20000?6:1));
+  },function(){$('aJar').removeAttribute('transform');$('aClock').textContent='Stop! Count the pieces.';$('aStart').disabled=false;$('aFast').disabled=false});
+}
+$('aStart').onclick=function(){runA(60000)};
+$('aFast').onclick=function(){runA(10000)};
+$('aReset').onclick=function(){stopAnim('a');resetA()};
+
+/* ---------- Beakers (B, C, race) ---------- */
+function beaker(svg,x,label){
+  var g=el('g',{transform:'translate('+x+' 0)'},svg);
+  el('rect',{x:45,y:60,width:170,height:230,rx:10,fill:'#e0f2fe',stroke:'#475569','stroke-width':5,'fill-opacity':.2},g);
+  var water=el('rect',{x:50,y:105,width:160,height:180,fill:'#8ecae6','fill-opacity':.55},g);
+  el('path',{d:'M50 105 q20 -8 40 0 t40 0 t40 0 t40 0',stroke:'#4a9ac0','stroke-width':3,fill:'none'},g);
+  [140,175,210,245].forEach(function(y){el('line',{x1:45,x2:62,y1:y,y2:y,stroke:'#475569','stroke-width':2},g)});
+  var content=el('g',{},g);
+  if(label)el('text',{x:130,y:312,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#102a43'},g).textContent=label;
+  return {g:g,water:water,content:content};
+}
+function setupCrushed(b){
+  b.content.innerHTML='';var gr=[];
+  for(var i=0;i<42;i++){
+    var s=rnd(6,12),x=rnd(70,190),y=282-s-rnd(0,Math.max(0,22-Math.abs(x-130)/4));
+    var r=el('rect',{x:x,y:y,width:s,height:s,fill:'#fffdf7',stroke:'#94a3b8','stroke-width':1.5,transform:'rotate('+rnd(0,70)+' '+x+' '+y+')'},b.content);
+    gr.push({r:r,th:rnd(.05,.9),s:s,x:x,y:y});
+  }
+  b.grains=gr;b.water.setAttribute('fill-opacity',.55);
+}
+function stepCrushed(b,p){
+  b.grains.forEach(function(g){
+    var q=clamp((p-g.th)/.12);
+    g.r.setAttribute('opacity',1-q);
+    g.r.setAttribute('width',g.s*(1-.5*q));g.r.setAttribute('height',g.s*(1-.5*q));
+  });
+  b.water.setAttribute('fill',p>.02?'#9bd0e8':'#8ecae6');
+}
+function setupWhole(b){
+  b.content.innerHTML='';
+  b.cube=el('g',{},b.content);b.size=62;drawCube(b.cube,62,130,282-31,0);
+  b.swirl=el('g',{},b.content);
+}
+function stepWhole(b,p){
+  var size=62*Math.max(0,1-ease(p)*1.02);
+  if(size<1){b.cube.innerHTML='';return}
+  drawCube(b.cube,size,130,282-size/2,0);
+}
+var B={},C={},R1={},R2={};
+function buildBeakers(){
+  var sb=$('bSvg'),sc=$('cSvg'),sr=$('rSvg');
+  sb.innerHTML='';sc.innerHTML='';sr.innerHTML='';
+  B=beaker(sb,0,'Crushed cube in water');setupCrushed(B);
+  C=beaker(sc,0,'Whole cube in water');setupWhole(C);
+  R1=beaker(sr,-10,'Crushed (B)');setupCrushed(R1);
+  R2=beaker(sr,280,'Whole (C)');setupWhole(R2);
+}
+var SIM_B=12000,SIM_C=38000;
+/* B and C individual play */
+document.querySelectorAll('[data-sim]').forEach(function(b){
+  b.onclick=function(){
+    var k=b.getAttribute('data-sim');
+    if(k==='bPlay'){setupCrushed(B);run('b',SIM_B,function(p,ms){stepCrushed(B,p);$('bClock').textContent='Sim '+stopwatchFmt(ms*1)})}
+    if(k==='cPlay'){setupWhole(C);run('c',SIM_C,function(p,ms){stepWhole(C,p);$('cClock').textContent='Sim '+stopwatchFmt(ms*1)})}
+  }
+});
+/* race */
+$('rPlay').onclick=function(){
+  setupCrushed(R1);setupWhole(R2);
+  run('r',SIM_C,function(p,ms){stepCrushed(R1,clamp(ms/SIM_B));stepWhole(R2,p)});
+};
+/* surface area */
+(function(){
+  var g=$('saPieces');
+  for(var r=0;r<4;r++)for(var c=0;c<4;c++){el('rect',{x:300+c*32,y:46+r*28,width:26,height:22,fill:'#fffdf7',stroke:'#c05621','stroke-width':3},g)}
+})();
+$('saToggle').onclick=function(){var b=$('saBox');var show=b.style.display==='none';b.style.display=show?'block':'none';this.textContent=show?'Hide surface area':'Show surface area'};
+
+/* stopwatches */
+var sw={b:{t:0,run:false,t0:0,id:null,disp:'bClock'},c:{t:0,run:false,t0:0,id:null,disp:'cClock'}};
+function swTick(k){var s=sw[k];if(!s.run)return;$(s.disp).textContent=stopwatchFmt(s.t+performance.now()-s.t0);s.id=requestAnimationFrame(function(){swTick(k)})}
+document.querySelectorAll('[data-sw]').forEach(function(b){
+  b.onclick=function(){
+    var p=b.getAttribute('data-sw').split('-'),k=p[0],a=p[1],s=sw[k];
+    if(a==='start'&&!s.run){stopAnim(k);s.run=true;s.t0=performance.now();swTick(k)}
+    if(a==='stop'&&s.run){s.run=false;s.t+=performance.now()-s.t0;cancelAnimationFrame(s.id);$(s.disp).textContent=stopwatchFmt(s.t)}
+    if(a==='reset'){s.run=false;s.t=0;cancelAnimationFrame(s.id);$(s.disp).textContent='0:00.0'}
+  }
+});
+
+/* ---------- Sort cards ---------- */
+var cardsData=[['Frost wedging','M'],['Plant roots cracking rock','M'],['Abrasion by blowing sand','M'],['Rock dissolving in water','C'],['Rusting','C'],['Acid rain','C']];
+var selCard=null,placed=0;
+function buildSort(){
+  var box=$('sortCards');box.innerHTML='';$('binM').innerHTML='';$('binC').innerHTML='';$('sortMsg').textContent='';selCard=null;placed=0;
+  cardsData.forEach(function(d){
+    var c=document.createElement('div');c.className='card';c.textContent=d[0];c.setAttribute('data-k',d[1]);
+    c.onclick=function(){if(c.classList.contains('right'))return;document.querySelectorAll('#sortCards .card').forEach(function(x){x.classList.remove('sel','wrong')});c.classList.add('sel');selCard=c};
+    box.appendChild(c);
+  });
+}
+document.querySelectorAll('[data-bin]').forEach(function(b){
+  b.onclick=function(){
+    if(!selCard){$('sortMsg').textContent='Tap a card first.';return}
+    var k=b.getAttribute('data-bin');
+    if(selCard.getAttribute('data-k')===k){
+      selCard.classList.remove('sel');selCard.classList.add('right');$(k==='M'?'binM':'binC').appendChild(selCard);selCard=null;placed++;
+      $('sortMsg').textContent=placed===cardsData.length?'All sorted. Mechanical = breaks it. Chemical = changes it.':'Correct!';
+    }else{selCard.classList.add('wrong');$('sortMsg').textContent='Not quite. Does it break the rock, or change what the rock is?'}
+  }
+});
+
+/* ---------- Reading timer ---------- */
+var rd={phase:0,left:26*60000,run:false,last:0,id:null};
+function rdShow(){$('rdClock').textContent=mmss(rd.left);$('rdPhase').textContent=rd.phase===0?'Phase 1: Read (pages 112-118)':(rd.phase===1?'Phase 2: Answer the 4 questions on page 91':'Time! Finish your last sentence.')}
+function rdLoop(){
+  if(!rd.run)return;var now=performance.now();rd.left-=now-rd.last;rd.last=now;
+  if(rd.left<=0){if(rd.phase===0){rd.phase=1;rd.left=5*60000}else{rd.phase=2;rd.left=0;rd.run=false}}
+  rdShow();if(rd.run)rd.id=setTimeout(rdLoop,250);
+}
+$('rdStart').onclick=function(){if(rd.run)return;rd.run=true;rd.last=performance.now();rdLoop()};
+function pauseReading(){rd.run=false;clearTimeout(rd.id)}
+$('rdPause').onclick=pauseReading;
+$('rdSkip').onclick=function(){rd.phase=1;rd.left=5*60000;rdShow()};
+$('rdReset').onclick=function(){pauseReading();rd={phase:0,left:26*60000,run:false,last:0,id:null};rdShow()};
+
+function resetStageFor(id){
+  if(id==='station-a')resetA();
+  if(id==='station-b'){setupCrushed(B);$('bClock').textContent='0:00.0'}
+  if(id==='station-c'){setupWhole(C);$('cClock').textContent='0:00.0'}
+  if(id==='compare'){setupCrushed(R1);setupWhole(R2)}
+  if(id==='two-kinds')buildSort();
+}
+
+buildNav();buildBeakers();buildSort();resetA();rdShow();
+var h=location.hash.slice(1),start=0;for(var i=0;i<steps.length;i++)if(steps[i][0]===h)start=i;
+go(start);
+})();
+</script>
+</body>
+</html>
