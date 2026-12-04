@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 5, Day 72: Deposition Landforms (Sub Day)</title>
+<style>
+:root{--navy:#102a43;--orange:#c05621;--sky:#eef5fb;--ink:#1f2933;--mute:#52606d;--ok:#2f855a;--bad:#c53030}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:12px 24px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(18px,2.4vw,28px);margin:0}
+header .sub{font-size:14px;opacity:.85}
+.badge{background:#fff3bf;color:#7c2d12;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+nav.dots{display:flex;gap:6px;padding:10px 24px;background:var(--sky);overflow-x:auto}
+nav.dots button{flex:1 0 auto;border:2px solid transparent;background:#fff;color:var(--navy);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer;min-width:90px}
+nav.dots button.done{background:#d9e8f5}
+nav.dots button.on{border-color:var(--orange);background:#fff3bf}
+main{max-width:1200px;margin:0 auto;padding:20px 24px 100px}
+.step{display:none}.step.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.kicker{color:var(--orange);font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase}
+h2{font-size:clamp(26px,4vw,42px);margin:4px 0 12px;color:var(--navy)}
+.big{font-size:clamp(18px,2.1vw,25px);line-height:1.45}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--sky);border-left:6px solid var(--navy);border-radius:10px;padding:14px 18px;margin:12px 0}
+.panel.nb{background:#fff8e6;border-left-color:var(--orange)}
+.panel.sub{background:#f3e8ff;border-left-color:#6b46c1}
+.panel h3{margin:0 0 6px;font-size:18px}
+.panel ul,.panel ol{margin:6px 0 0;padding-left:22px}
+.panel li{margin:4px 0}
+.stage{background:#fff;border:2px solid #d9e2ec;border-radius:14px;padding:8px;text-align:center}
+.stage canvas{width:100%;height:auto;display:block;border-radius:8px}
+button.btn{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:17px;font-weight:700;cursor:pointer;margin:4px 6px 4px 0}
+button.btn.alt{background:var(--orange)}
+button.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+button.btn:disabled{opacity:.45;cursor:default}
+.clock{font-variant-numeric:tabular-nums;font-size:clamp(34px,5vw,60px);font-weight:800;color:var(--navy);margin:6px 0}
+.note{font-size:14px;color:var(--mute);margin:4px 0}
+.reveal{display:none;background:#e6f4ea;border-left:6px solid var(--ok);border-radius:10px;padding:10px 16px;margin:10px 0;font-size:clamp(17px,2vw,21px)}
+.reveal.show{display:block}
+.tabs{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+.tabs button{flex:1;border:3px solid var(--navy);background:#fff;color:var(--navy);border-radius:10px;padding:10px;font-size:18px;font-weight:800;cursor:pointer;min-width:120px}
+.tabs button.on{background:var(--navy);color:#fff}
+.tabs button.seen::after{content:" ✓";color:#2f855a}
+.tabs button.on.seen::after{color:#9ae6b4}
+table.chart{border-collapse:collapse;width:100%;font-size:clamp(14px,1.6vw,18px);background:#fff}
+table.chart th,table.chart td{border:2px solid var(--navy);padding:8px 10px;text-align:left;vertical-align:top}
+table.chart th{background:var(--navy);color:#fff}
+.q{background:#fff;border:2px solid #d9e2ec;border-radius:12px;padding:10px 14px;margin:10px 0}
+.q p{margin:0 0 6px;font-weight:700;font-size:18px}
+.q button{display:inline-block;margin:3px 6px 3px 0;border:2px solid var(--navy);background:#fff;border-radius:8px;padding:6px 12px;font-size:16px;font-weight:600;cursor:pointer}
+.q button.right{background:#e6f4ea;border-color:var(--ok)}
+.q button.wrong{background:#fde8e8;border-color:var(--bad)}
+.qlist{font-size:clamp(18px,2.1vw,25px);line-height:1.5}
+.qlist li{margin:10px 0}
+.check label{display:flex;gap:10px;align-items:flex-start;font-size:clamp(17px,2vw,22px);margin:10px 0;cursor:pointer}
+.check input{width:24px;height:24px;margin-top:3px;flex:none}
+.agenda{width:100%;border-collapse:collapse;font-size:16px}
+.agenda td,.agenda th{border-bottom:1px solid #d9e2ec;padding:6px 8px;text-align:left}
+footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid #d9e2ec;display:flex;justify-content:space-between;align-items:center;padding:10px 24px;gap:10px}
+footer .count{color:var(--mute);font-weight:600}
+details summary{cursor:pointer;font-weight:800;color:#553c9a;font-size:18px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Deposition Landforms: Deltas, Dunes, and Glacial Deposits</h1><div class="sub">Lesson 5 · Day 72 · Unit 5: Earth's Changing Surface · Focus: Where does eroded sediment end up, and what landforms does it build?</div></div>
+  <div class="badge">Notebook pages 94-95</div>
+</header>
+<nav class="dots" id="dots"></nav>
+<main>
+
+<!-- 0 START -->
+<section class="step" id="start">
+  <div class="kicker">Start here · Today is a self-guided day</div>
+  <h2>Welcome. Here is today's plan.</h2>
+  <div class="grid">
+    <div>
+      <p class="big">Use this site to work through today's lesson <b>on your own</b>. Your <b>notebook is your answer sheet</b>. Keep it neat; your teacher will check it.</p>
+      <div class="panel nb"><h3>Have ready</h3>
+        <ul><li>Your notebook and a pencil</li><li>Your textbook: <b>Module 5, Lesson 2: Erosion and Deposition (pp. 119-123)</b></li><li>Your Chromebook, open to this site</li></ul></div>
+      <div class="panel nb"><h3>Set up your notebook (pages 94-95)</h3>
+        <ol><li>Title: <b>L5 Deposition Landforms</b>. Add it to your table of contents.</li>
+        <li><b>Page 94:</b> Do Now on the first two lines, the <b>lake bottom</b> box, then the <b>Deposition chart</b>.</li>
+        <li><b>Page 95:</b> <b>Deposition sketches</b>, then <b>Reading questions</b>, then the <b>Exit ticket</b> box.</li></ol></div>
+      <p class="note">Use the <b>Next</b> button or the arrow keys to move through each step.</p>
+    </div>
+    <div>
+      <div class="panel"><h3>Today's plan (50 minutes)</h3>
+        <table class="agenda">
+          <tr><th>Min</th><th>Step</th></tr>
+          <tr><td>3</td><td>1. Do Now</td></tr>
+          <tr><td>7</td><td>2-3. Why sediment drops, then three landforms</td></tr>
+          <tr><td>26</td><td>4. Reading, silent, no questions yet</td></tr>
+          <tr><td>4</td><td>4. Answer the 4 reading questions</td></tr>
+          <tr><td>10</td><td>5-6. Finish your notes, then exit ticket</td></tr>
+        </table>
+        <p class="note">The reading is the biggest part of the day. Protect that time.</p></div>
+      <details class="panel sub" open><summary>For the substitute</summary>
+        <ul>
+          <li>Students work through this page independently on Chromebooks. <b>Nothing to hand out</b> except textbooks if needed.</li>
+          <li>The <b>reading block is silent</b>. Built-in timers run every part of the lesson.</li>
+          <li>No lab or equipment. The animations replace the sand-and-water demo.</li>
+          <li>Please remind students: <b>notebook pages 94-95 are due at the end of class</b> for the teacher to check. Collect notebooks if the teacher asked you to.</li>
+          <li>Students who finish early can reread the textbook pages or improve their sketches.</li>
+        </ul></details>
+    </div>
+  </div>
+</section>
+
+<!-- 1 DO NOW -->
+<section class="step" id="do-now">
+  <div class="kicker">Step 1 · Do Now · About 3 minutes · Notebook page 94</div>
+  <h2>Do Now</h2>
+  <div class="grid">
+    <div>
+      <p class="big">A <b>muddy river</b> flows into a <b>calm lake</b>.</p>
+      <p class="big">What happens to the mud when the water slows down?</p>
+      <div class="panel nb"><h3>In your notebook, page 94</h3>
+        <ul><li>Write your answer on the <b>first two lines</b>.</li>
+        <li>In <b>The lake bottom</b> box, <b>draw</b> what the lake bottom looks like after <b>100 years</b>.</li></ul></div>
+      <div class="clock" id="dnClock">3:00</div>
+      <div class="note" id="dnPhase">Do Now timer</div>
+      <button class="btn alt" id="dnStart">Start timer</button>
+      <button class="btn ghost" id="dnPause">Pause</button>
+      <button class="btn ghost" id="dnReset">Reset</button>
+    </div>
+    <div class="stage">
+      <canvas id="muddyC" width="640" height="360" aria-label="Muddy river water flowing into a calm lake"></canvas>
+      <p class="note">Finished writing and drawing? Click below to check your thinking.</p>
+      <button class="btn" data-reveal="dnRev">Check my thinking</button>
+      <div class="reveal" id="dnRev">The mud <b>settles to the bottom</b> of the lake. Over 100 years it builds up in layers, so the lake bottom gets <b>higher</b> and new land forms where the river enters.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 WHY DROP -->
+<section class="step" id="why-drop">
+  <div class="kicker">Step 2 · About 3 minutes</div>
+  <h2>Slow down and drop</h2>
+  <div class="grid">
+    <div>
+      <div class="panel"><ul class="big" style="margin:0;padding-left:22px">
+        <li>Moving water, wind, and ice carry sediment <b>as long as they have enough energy</b>.</li>
+        <li>When they <b>slow down or melt</b>, they drop what they carry. That is <b>deposition</b>.</li>
+        <li><b>Heavy pieces drop first.</b> Fine pieces travel farther.</li>
+        <li>Deposition <b>builds new landforms</b> from the pieces that erosion moved.</li></ul></div>
+      <div class="panel nb"><h3>Try it</h3><p style="margin:0">Press <b>Shake the jar</b>. Watch which pieces reach the bottom first. Then answer in your head: <b>why do the layers end up in that order?</b></p></div>
+    </div>
+    <div class="stage">
+      <canvas id="jarC" width="640" height="360" aria-label="A jar of water and sediment settling in layers"></canvas>
+      <button class="btn alt" id="jarShake">Shake the jar</button>
+      <p class="note">This animation stands in for the sand-and-water jar demo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 LANDFORMS -->
+<section class="step" id="landforms">
+  <div class="kicker">Step 3 · About 4 minutes · Notebook pages 94-95</div>
+  <h2>Three deposition landforms</h2>
+  <div class="tabs" id="lfTabs">
+    <button data-lf="delta">Delta</button><button data-lf="dune">Dune</button><button data-lf="glacial">Glacial deposit</button>
+  </div>
+  <div class="grid">
+    <div class="stage">
+      <canvas id="lfC" width="640" height="360" aria-label="Animation of a deposition landform forming"></canvas>
+      <button class="btn alt" id="lfReplay">Replay</button>
+    </div>
+    <div>
+      <div class="panel" id="lfInfo"></div>
+      <div class="panel nb"><h3>In your notebook</h3>
+        <ul><li><b>Page 94:</b> Glue in the <b>Deposition chart</b>. Fill in one row for each landform: <i>what carries the sediment | how it forms | example</i>.</li>
+        <li><b>Page 95:</b> Glue in the <b>Deposition sketches</b>. Sketch each landform and add an <b>arrow showing which way the sediment moved</b>.</li></ul></div>
+    </div>
+  </div>
+  <div class="panel" id="lfQuiz">
+    <h3>Quick check (3 questions)</h3>
+    <div class="q" data-a="1"><p>Wind drops sand when it slows down. What landform is built?</p><button>Delta</button><button>Dune</button><button>Moraine</button></div>
+    <div class="q" data-a="0"><p>A river meets a lake and drops its sediment. What landform is built?</p><button>Delta</button><button>Dune</button><button>Moraine</button></div>
+    <div class="q" data-a="2"><p>Melting ice drops rock and gravel in a ridge. What is the ridge called?</p><button>Delta</button><button>Dune</button><button>Moraine</button></div>
+  </div>
+</section>
+
+<!-- 4 READING -->
+<section class="step" id="reading">
+  <div class="kicker">Step 4 · 26 minutes reading + 4 minutes questions · Notebook page 95</div>
+  <h2>Read from your textbook</h2>
+  <div class="grid">
+    <div>
+      <div class="panel"><h3>Read Module 5, Lesson 2: Erosion and Deposition</h3>
+        <p class="big" style="margin:0"><b>Pages 119-123</b><br>Read first (about 26 minutes). <b>Read silently. No questions yet.</b> Then answer the questions (about 4 minutes).</p></div>
+      <div class="clock" id="rdClock">26:00</div>
+      <div id="rdPhase" class="note" style="font-weight:700;font-size:18px">Phase 1: Read (pages 119-123)</div>
+      <button class="btn alt" id="rdStart">Start reading timer</button>
+      <button class="btn ghost" id="rdPause">Pause</button>
+      <button class="btn ghost" id="rdSkip">Skip to questions</button>
+      <button class="btn ghost" id="rdReset">Reset</button>
+      <div class="panel nb"><h3>In your notebook, page 95</h3><p style="margin:0">Under <b>Reading questions</b>, <b>copy each question</b>, then answer it. Write complete sentences.</p></div>
+    </div>
+    <div class="panel" id="rdQs">
+      <h3>Reading questions</h3>
+      <p class="note" id="rdLock">Read first. The questions open when the reading time ends. Finish early? Click "Skip to questions."</p>
+      <ol class="qlist" style="display:none" id="rdList">
+        <li>Name four agents of erosion.</li>
+        <li>What is deposition?</li>
+        <li>How does a delta form?</li>
+        <li>What landform does wind deposition build?</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 5 CHECK NOTES -->
+<section class="step" id="check-notes">
+  <div class="kicker">Step 5 · A few minutes · Notebook pages 94-95</div>
+  <h2>Check your notes</h2>
+  <p class="big">Finish your <b>Deposition chart</b> and <b>sketches</b> using what you read. Here is what a complete chart looks like.</p>
+  <table class="chart">
+    <tr><th>Landform</th><th>What carries the sediment</th><th>How it forms</th><th>Example</th></tr>
+    <tr><td><b>Delta</b></td><td>Moving water (a river)</td><td>A river meets a lake or ocean, slows down, and drops sediment</td><td>Mississippi River Delta</td></tr>
+    <tr><td><b>Dune</b></td><td>Wind</td><td>Wind drops sand when it slows down</td><td>Great Sand Dunes, Colorado</td></tr>
+    <tr><td><b>Glacial deposit</b></td><td>Ice (a glacier)</td><td>Melting ice drops rock and gravel in ridges called moraines</td><td>Long Island, New York</td></tr>
+  </table>
+  <div class="panel check" style="margin-top:16px"><h3>Checklist</h3>
+    <label><input type="checkbox"> My Do Now answer is on page 94, and the lake bottom is drawn.</label>
+    <label><input type="checkbox"> My Deposition chart has all three landforms filled in.</label>
+    <label><input type="checkbox"> My sketches show a delta, a dune, and a glacial deposit.</label>
+    <label><input type="checkbox"> Each sketch has an arrow showing which way the sediment moved.</label>
+    <label><input type="checkbox"> My 4 reading answers are on page 95 in complete sentences.</label>
+  </div>
+  <div class="panel"><h3>Look ahead</h3><p style="margin:0">Warm-Up A on <b>Thursday, Dec 10</b> covers weathering, erosion, and deposition. Use your lab notes and today's chart to study.</p></div>
+</section>
+
+<!-- 6 EXIT -->
+<section class="step" id="exit-ticket">
+  <div class="kicker">Step 6 · About 10 minutes · Notebook page 95</div>
+  <h2>Exit ticket</h2>
+  <div class="grid">
+    <div>
+      <p class="big" style="font-size:clamp(22px,3vw,32px)"><b>Where does sediment from a mountain end up?</b></p>
+      <p class="big">Use at least <b>two</b> of these words: <b>delta, dune, glacial deposit, deposition</b>.</p>
+      <div class="panel nb"><h3>In your notebook</h3><p style="margin:0">Write your answer in the <b>Exit ticket box on page 95</b>.</p></div>
+      <div class="panel"><h3>Sentence starters</h3><ul><li>Erosion moves sediment and deposition ______.</li><li>A delta forms where ______.</li></ul></div>
+    </div>
+    <div>
+      <div class="clock" id="exClock">10:00</div>
+      <div class="note">Exit ticket timer</div>
+      <button class="btn alt" id="exStart">Start timer</button>
+      <button class="btn ghost" id="exPause">Pause</button>
+      <button class="btn ghost" id="exReset">Reset</button>
+      <div class="panel"><h3>Before you leave</h3><ul><li>Check that pages 94 and 95 are complete.</li><li>Follow your substitute's directions for your notebook.</li><li>Finished early? Reread pp. 119-123 or improve your sketches.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>
+  <button class="btn ghost" id="back">← Back</button>
+  <span class="count" id="count"></span>
+  <button class="btn" id="next">Next →</button>
+</footer>
+
+<script>
+(function(){
+var steps=[['start','Start'],['do-now','1. Do Now'],['why-drop','2. Drop'],['landforms','3. Landforms'],['reading','4. Reading'],['check-notes','5. Check notes'],['exit-ticket','6. Exit ticket']];
+var cur=0;
+function $(i){return document.getElementById(i)}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function mmss(ms){var s=Math.ceil(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+
+/* ---------- navigation ---------- */
+function buildNav(){var d=$('dots');d.innerHTML='';steps.forEach(function(s,i){var b=document.createElement('button');b.textContent=s[1];b.onclick=function(){go(i)};d.appendChild(b)})}
+function go(i){
+  cur=Math.max(0,Math.min(steps.length-1,i));
+  steps.forEach(function(s,k){$(s[0]).classList.toggle('on',k===cur)});
+  var bs=$('dots').children;for(var k=0;k<bs.length;k++)bs[k].className=k===cur?'on':(k<cur?'done':'');
+  bs[cur].scrollIntoView({inline:'center',block:'nearest'});
+  $('back').disabled=cur===0;$('next').disabled=cur===steps.length-1;
+  $('count').textContent='Step '+(cur+1)+' of '+steps.length;
+  try{history.replaceState(null,'','#'+steps[cur][0])}catch(e){location.hash=steps[cur][0]}
+  window.scrollTo(0,0);
+  var id=steps[cur][0];
+  if(id==='do-now')setSim('muddy');else if(id==='why-drop'){setSim('jar');sims.jar.reset()}else if(id==='landforms')openLf(lfCur||'delta');else setSim(null);
+}
+$('back').onclick=function(){go(cur-1)};$('next').onclick=function(){go(cur+1)};
+document.addEventListener('keydown',function(e){
+  if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);
+  if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+});
+window.addEventListener('hashchange',function(){var h=location.hash.slice(1);for(var i=0;i<steps.length;i++)if(steps[i][0]===h&&i!==cur)go(i)});
+document.querySelectorAll('[data-reveal]').forEach(function(b){var o=b.textContent;b.onclick=function(){var r=$(b.getAttribute('data-reveal'));r.classList.toggle('show');b.textContent=r.classList.contains('show')?'Hide':o}});
+
+/* ---------- timers (run in background, so students can move between steps) ---------- */
+function Timer(prefix,phases,labels,onPhase){
+  var t={ph:0,left:phases[0],run:false,last:0,id:null};
+  function show(){
+    $(prefix+'Clock').textContent=mmss(t.left);
+    if($(prefix+'Phase')&&labels)$(prefix+'Phase').textContent=labels[t.ph];
+    if(onPhase)onPhase(t.ph);
+  }
+  function loop(){
+    if(!t.run)return;var now=performance.now();t.left-=now-t.last;t.last=now;
+    if(t.left<=0){if(t.ph<phases.length-1){t.ph++;t.left=phases[t.ph]}else{t.left=0;t.run=false;t.ph=phases.length}}
+    show();if(t.run)t.id=setTimeout(loop,250);
+  }
+  $(prefix+'Start').onclick=function(){if(t.run)return;if(t.ph>=phases.length){reset()}t.run=true;t.last=performance.now();loop()};
+  $(prefix+'Pause').onclick=function(){t.run=false;clearTimeout(t.id)};
+  function reset(){t.run=false;clearTimeout(t.id);t.ph=0;t.left=phases[0];show()}
+  $(prefix+'Reset').onclick=reset;
+  if($(prefix+'Skip'))$(prefix+'Skip').onclick=function(){if(t.ph===0&&phases.length>1){t.ph=1;t.left=phases[1];show()}};
+  show();return t;
+}
+Timer('dn',[180000],['Do Now timer: write, then draw the lake bottom']);
+Timer('rd',[26*60000,4*60000],['Phase 1: Read silently (pages 119-123)','Phase 2: Answer the 4 questions on page 95','Time! Finish your last sentence.'],function(ph){
+  var open=ph>=1;$('rdList').style.display=open?'block':'none';$('rdLock').style.display=open?'none':'block';
+});
+Timer('ex',[10*60000],['Exit ticket timer']);
+
+/* ---------- simulations on canvas ---------- */
+var sims={},active=null,lfCur=null,raf=null;
+function setSim(k){active=k?sims[k]:null;if(active&&active.start)active.start()}
+function loop(){if(active){active.step();active.draw()}raf=requestAnimationFrame(loop)}
+
+function ctxOf(id){var c=$(id);return {c:c,x:c.getContext('2d'),w:c.width,h:c.height}}
+function txt(x,s,px,py,size,color,align){x.font='700 '+size+'px system-ui,Arial,sans-serif';x.fillStyle=color||'#102a43';x.textAlign=align||'left';x.fillText(s,px,py)}
+function arrow(x,x1,y1,x2,y2,color,wd){
+  x.strokeStyle=color;x.fillStyle=color;x.lineWidth=wd||3;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  var a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-10*Math.cos(a-.4),y2-10*Math.sin(a-.4));x.lineTo(x2-10*Math.cos(a+.4),y2-10*Math.sin(a+.4));x.closePath();x.fill();
+}
+
+/* muddy river into lake (Do Now picture) */
+(function(){
+  var C=ctxOf('muddyC'),x=C.x,W=C.w,H=C.h,P=[],t=0;
+  sims.muddy={start:function(){},step:function(){
+    t++;if(t%2===0)P.push({x:0,y:rnd(150,190),vx:rnd(1.6,2.2),vy:0,r:rnd(1.5,3)});
+    P.forEach(function(p){if(p.x<300){p.x+=p.vx}else{p.vx*=.985;p.x+=p.vx;p.vy+=rnd(-.05,.05);p.y+=p.vy*.5}p.y=Math.max(20,Math.min(340,p.y))});
+    P=P.filter(function(p){return p.x<W-10&&p.vx>.1});
+  },draw:function(){
+    x.fillStyle='#cfe0a8';x.fillRect(0,0,W,H);x.fillStyle='#8fcbea';x.fillRect(300,0,W-300,H);
+    x.fillStyle='#b9a98a';x.fillRect(0,145,300,50);
+    P.forEach(function(p){x.fillStyle='#7a5c3a';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});
+    arrow(x,30,120,150,120,'#102a43',4);txt(x,'Fast, muddy river',20,105,22);
+    txt(x,'Calm lake',480,40,24,'#0b3d5c');txt(x,'Water slows down...',320,330,20,'#0b3d5c');
+  }};
+})();
+
+/* settling jar */
+(function(){
+  var C=ctxOf('jarC'),x=C.x,W=C.w,H=C.h,P=[],shake=0,labels=false;
+  var types=[{n:60,r:2.2,vy:.5,col:'#b79f84',lo:262,hi:282,name:'Fine mud (settles last)'},{n:45,r:4.2,vy:1.5,col:'#d9b36c',lo:282,hi:302,name:'Sand'},{n:28,r:7,vy:3.4,col:'#8d6e63',lo:302,hi:322,name:'Gravel (settles first)'}];
+  function reset(){
+    P=[];labels=false;shake=70;
+    types.forEach(function(t,ti){for(var i=0;i<t.n;i++)P.push({x:rnd(200,440),y:rnd(70,300),r:t.r,vy:t.vy,col:t.col,ty:rnd(t.lo,t.hi),done:false})});
+  }
+  sims.jar={reset:reset,start:function(){},step:function(){
+    var all=true;
+    P.forEach(function(p){
+      if(p.done)return;all=false;
+      if(shake>0){p.x=Math.max(196,Math.min(444,p.x+rnd(-5,5)));p.y=Math.max(70,Math.min(300,p.y+rnd(-5,5)))}
+      else{p.y+=p.vy;if(p.y>=p.ty){p.y=p.ty;p.done=true}}
+    });
+    if(shake>0)shake--;
+    labels=!all?false:true;
+  },draw:function(){
+    x.fillStyle='#f4f8fb';x.fillRect(0,0,W,H);
+    x.fillStyle='rgba(120,180,215,.45)';x.fillRect(190,60,260,270);
+    P.forEach(function(p){x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});
+    x.strokeStyle='#475569';x.lineWidth=6;x.strokeRect(190,60,260,270);
+    x.fillStyle='#64748b';x.fillRect(180,48,280,14);
+    if(labels){types.forEach(function(t){txt(x,t.name,460,(t.lo+t.hi)/2+5,16,'#102a43')});txt(x,'Heavy pieces drop first.',20,40,22,'#c05621')}
+    else{txt(x,shake>0?'Shaking...':'Watch the layers form',20,40,22,'#102a43')}
+  }};
+  reset();
+})();
+
+/* delta */
+(function(){
+  var C=ctxOf('lfC'),W=C.w,H=C.h;
+  var dep=document.createElement('canvas');dep.width=W;dep.height=H;var dx=dep.getContext('2d');
+  var P,spawned,total;
+  function reset(){P=[];spawned=0;total=1100;dx.clearRect(0,0,W,H)}
+  sims.delta={reset:reset,start:reset,step:function(){
+    for(var s=0;s<2&&spawned<total;s++,spawned++){var r=[2,3,4.5][Math.floor(rnd(0,3))];P.push({x:0,y:rnd(158,182),vx:rnd(2.3,2.9),vy:0,r:r,dec:r>4?.958:r>2.5?.972:.984,lake:false})}
+    for(var k=0;k<2;k++)P.forEach(function(p){
+      if(p.dead)return;
+      if(p.x<300){p.x+=p.vx}
+      else{if(!p.lake){p.lake=true;p.vy=rnd(-2.6,2.6)}p.vx*=p.dec;p.vy*=p.dec;p.x+=p.vx;p.y+=p.vy;
+        if(p.y<20||p.y>340)p.vy*=-1;
+        if(p.vx<.22){p.dead=true;dx.fillStyle=p.r>4?'#7a5c3a':p.r>2.5?'#a1805a':'#c4a57d';dx.beginPath();dx.arc(p.x,p.y,p.r,0,7);dx.fill()}}
+    });
+    P=P.filter(function(p){return !p.dead});
+  },draw:function(){
+    var x=C.x;x.fillStyle='#cfe0a8';x.fillRect(0,0,W,H);x.fillStyle='#8fcbea';x.fillRect(300,0,W-300,H);
+    x.fillStyle='#9cc3da';x.fillRect(0,150,300,40);
+    x.drawImage(dep,0,0);
+    P.forEach(function(p){x.fillStyle='#7a5c3a';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});
+    arrow(x,20,125,150,125,'#102a43',4);txt(x,'River: fast, carries sediment',14,110,17);
+    txt(x,'Lake: water slows, sediment drops',330,40,18,'#0b3d5c');
+    txt(x,'Delta forms here',420,330,20,'#7c2d12');
+  }};
+})();
+
+/* dune */
+(function(){
+  var C=ctxOf('lfC'),W=C.w,H=C.h,BASE=310,OBX=230,LEE=256;
+  var Hh,G,spawned,t;
+  function reset(){Hh=new Float32Array(W+2);G=[];spawned=0;t=0}
+  function add(i,amt){for(var d=-24;d<=24;d++){var k=i+d;if(k>=0&&k<W&&Hh[k]<70)Hh[k]+=amt*Math.max(0,1-Math.abs(d)/25)}}
+  sims.dune={reset:reset,start:reset,step:function(){
+    t++;
+    for(var s=0;s<2&&spawned<1100;s++,spawned++)G.push({x:rnd(20,200),y:BASE-1,vx:rnd(2.4,3.4),vy:-rnd(3,4.6),done:false});
+    G.forEach(function(g){
+      if(g.done)return;
+      g.x+=g.vx;g.y+=g.vy;g.vy+=.2;if(g.x>LEE)g.vx*=.986;
+      var xi=Math.max(0,Math.min(W-1,Math.floor(g.x))),gy=BASE-Hh[xi];
+      if(g.y>=gy&&g.vy>0){
+        if(g.x>LEE&&(g.vx<1.4||Math.random()<.5)){g.done=true;add(xi,.4)}
+        else{g.y=gy;g.vy=-rnd(2,3.6);g.vx=g.x>LEE?g.vx:rnd(2.4,3.4)}
+      }
+      if(g.x>W)g.done=true;
+    });
+    G=G.filter(function(g){return !g.done});
+  },draw:function(){
+    var x=C.x;x.fillStyle='#e8f4fc';x.fillRect(0,0,W,H);
+    x.fillStyle='#d5b87b';x.fillRect(0,BASE,W,H-BASE);
+    x.fillStyle='#e8c97f';x.beginPath();x.moveTo(0,BASE);for(var i=0;i<W;i+=3)x.lineTo(i,BASE-Hh[i]);x.lineTo(W,BASE);x.closePath();x.fill();
+    x.fillStyle='#6b7280';x.fillRect(OBX-12,BASE-34,24,34);
+    G.forEach(function(g){x.fillStyle='#c8963e';x.fillRect(g.x,g.y,2.5,2.5)});
+    for(var r=0;r<3;r++){var ax=((t*3+r*70)%260)-20;arrow(x,ax,50+r*28,ax+50,50+r*28,'rgba(16,42,67,.55)',3)}
+    txt(x,'Wind blows sand',20,28,18);txt(x,'Obstacle',OBX-30,BASE+24,16);
+    txt(x,'Wind slows, sand drops: a dune',250,BASE+46,18,'#7c2d12');
+  }};
+})();
+
+/* glacier */
+(function(){
+  var C=ctxOf('lfC'),W=C.w,H=C.h,GR=300,DUR=1000,t,Hh,dots,rocks;
+  function reset(){t=0;Hh=new Float32Array(W+2);dots=[];rocks=[];for(var i=0;i<22;i++)rocks.push({f:rnd(.1,.95),y:rnd(8,70),r:rnd(3,6),dropped:false,x:0})}
+  function edge(p){return p<.4?90+160*(p/.4):p<.65?250:250-140*((p-.65)/.35)}
+  function thick(p){return p<.6?120:120-65*((p-.6)/.4)}
+  function drop(xp){var i=Math.max(0,Math.min(W-1,Math.floor(xp)));dots.push({x:xp,y:GR-Hh[i]-3,r:rnd(2,5)});for(var d=-20;d<=20;d++){var k=i+d;if(k>=0&&k<W&&Hh[k]<46)Hh[k]+=.7*Math.max(0,1-Math.abs(d)/21)}}
+  sims.glacial={reset:reset,start:reset,step:function(){
+    t=Math.min(DUR+60,t+1);var p=Math.min(1,t/DUR),e=edge(p);
+    if(p>=.4){var rate=p<.65?2:1;for(var k=0;k<rate;k++)if(Math.random()<.6)drop(e+rnd(-24,16))}
+    rocks.forEach(function(r){
+      if(!r.dropped){ if(p<.4)r.x=r.f*e; else if(r.x>e){r.dropped=true;drop(r.x+rnd(-4,4))} }
+    });
+  },draw:function(){
+    var x=C.x,p=Math.min(1,t/DUR),e=edge(p),h=thick(p);
+    x.fillStyle='#e8f4fc';x.fillRect(0,0,W,H);x.fillStyle='#b8c79a';x.fillRect(0,GR,W,H-GR);
+    x.fillStyle='#8a8274';x.beginPath();x.moveTo(0,GR);for(var i=0;i<W;i+=3)x.lineTo(i,GR-Hh[i]);x.lineTo(W,GR);x.closePath();x.fill();
+    dots.forEach(function(d){x.fillStyle='#6f685b';x.beginPath();x.arc(d.x,d.y,d.r,0,7);x.fill()});
+    x.fillStyle='rgba(223,243,255,.95)';x.strokeStyle='#9ccbe8';x.lineWidth=3;
+    x.beginPath();x.moveTo(0,GR-h);x.lineTo(e*.55,GR-h*.95);x.lineTo(e,GR);x.lineTo(0,GR);x.closePath();x.fill();x.stroke();
+    rocks.forEach(function(r){if(!r.dropped&&r.x<e-4){x.fillStyle='#6f685b';x.beginPath();x.arc(r.x,GR-r.y,r.r,0,7);x.fill()}});
+    if(p<.4){arrow(x,30,60,150,60,'#102a43',4);txt(x,'Glacier moves forward carrying rock',20,45,17)}
+    else if(p<.65)txt(x,'Climate warms: the ice front melts and drops its load',20,45,17);
+    else txt(x,'Ice melts back and leaves a ridge: a moraine',20,45,17);
+    if(p>.45)txt(x,'Moraine',200,GR+30,18,'#7c2d12');
+  }};
+})();
+
+/* landform tabs */
+var LF={
+  delta:{t:'Delta',h:'<h3>Delta</h3><ul class="big" style="margin:0;padding-left:22px"><li><b>Carried by:</b> moving water (a river)</li><li><b>How it forms:</b> a river meets a lake or ocean, slows down, and <b>drops sediment</b>.</li><li><b>Example:</b> the Mississippi River Delta</li></ul><p class="note">Watch the heavy pieces stop first, close to the river. Fine pieces travel farther.</p>'},
+  dune:{t:'Dune',h:'<h3>Dune</h3><ul class="big" style="margin:0;padding-left:22px"><li><b>Carried by:</b> wind</li><li><b>How it forms:</b> wind <b>drops sand when it slows</b>, such as behind an obstacle.</li><li><b>Example:</b> Great Sand Dunes, Colorado</li></ul><p class="note">Watch the sand hop along the ground, then pile up where the wind slows down.</p>'},
+  glacial:{t:'Glacial deposit',h:'<h3>Glacial deposits</h3><ul class="big" style="margin:0;padding-left:22px"><li><b>Carried by:</b> ice (a glacier)</li><li><b>How it forms:</b> <b>melting ice drops rock and gravel</b> in ridges called <b>moraines</b>.</li><li><b>Example:</b> Long Island, New York</li></ul><p class="note">Watch the glacier push forward, then melt back and leave its rocks behind.</p>'}
+};
+var seen={};
+function openLf(k){
+  lfCur=k;seen[k]=true;
+  document.querySelectorAll('#lfTabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-lf')===k);b.classList.toggle('seen',!!seen[b.getAttribute('data-lf')])});
+  $('lfInfo').innerHTML=LF[k].h;
+  sims[k].reset();setSim(k);
+}
+document.querySelectorAll('#lfTabs button').forEach(function(b){b.onclick=function(){openLf(b.getAttribute('data-lf'))}});
+$('lfReplay').onclick=function(){if(lfCur)sims[lfCur].reset()};
+$('jarShake').onclick=function(){sims.jar.reset()};
+
+/* quiz */
+document.querySelectorAll('#lfQuiz .q').forEach(function(q){
+  var a=+q.getAttribute('data-a');
+  q.querySelectorAll('button').forEach(function(b,i){b.onclick=function(){
+    if(i===a){b.className='right'}else{b.className='wrong'}
+  }});
+});
+
+buildNav();
+var h=location.hash.slice(1),start=0;for(var i=0;i<steps.length;i++)if(steps[i][0]===h)start=i;
+go(start);loop();
+})();
+</script>
+</body>
+</html>
