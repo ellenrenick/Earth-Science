@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 6, Day 73: Fast or Slow? (Sub Day)</title>
+<style>
+:root{--navy:#102a43;--orange:#c05621;--sky:#eef5fb;--ink:#1f2933;--mute:#52606d;--ok:#2f855a;--bad:#c53030;--c0:#2b6cb0;--c1:#2f855a;--c2:#b7791f;--c3:#9b2c2c}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:12px 24px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(18px,2.4vw,28px);margin:0}
+header .sub{font-size:14px;opacity:.85}
+.badge{background:#fff3bf;color:#7c2d12;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+nav.dots{display:flex;gap:6px;padding:10px 24px;background:var(--sky);overflow-x:auto}
+nav.dots button{flex:1 0 auto;border:2px solid transparent;background:#fff;color:var(--navy);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer;min-width:90px}
+nav.dots button.done{background:#d9e8f5}
+nav.dots button.on{border-color:var(--orange);background:#fff3bf}
+main{max-width:1200px;margin:0 auto;padding:20px 24px 100px}
+.step{display:none}.step.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.kicker{color:var(--orange);font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase}
+h2{font-size:clamp(26px,4vw,42px);margin:4px 0 12px;color:var(--navy)}
+.big{font-size:clamp(18px,2.1vw,25px);line-height:1.45}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--sky);border-left:6px solid var(--navy);border-radius:10px;padding:14px 18px;margin:12px 0}
+.panel.nb{background:#fff8e6;border-left-color:var(--orange)}
+.panel.sub{background:#f3e8ff;border-left-color:#6b46c1}
+.panel h3{margin:0 0 6px;font-size:18px}
+.panel ul,.panel ol{margin:6px 0 0;padding-left:22px}
+.panel li{margin:4px 0}
+.stage{background:#fff;border:2px solid #d9e2ec;border-radius:14px;padding:8px;text-align:center}
+.stage canvas{width:100%;height:auto;display:block;border-radius:8px}
+button.btn{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:17px;font-weight:700;cursor:pointer;margin:4px 6px 4px 0}
+button.btn.alt{background:var(--orange)}
+button.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+button.btn.on{background:var(--orange);color:#fff;border-color:var(--orange)}
+button.btn:disabled{opacity:.45;cursor:default}
+.clock{font-variant-numeric:tabular-nums;font-size:clamp(34px,5vw,56px);font-weight:800;color:var(--navy);margin:6px 0}
+.note{font-size:14px;color:var(--mute);margin:4px 0}
+.reveal{display:none;background:#e6f4ea;border-left:6px solid var(--ok);border-radius:10px;padding:10px 16px;margin:10px 0;font-size:clamp(17px,2vw,21px)}
+.reveal.show{display:block}
+.order li{margin:6px 0}
+.agenda{width:100%;border-collapse:collapse;font-size:16px}
+.agenda td,.agenda th{border-bottom:1px solid #d9e2ec;padding:6px 8px;text-align:left}
+.check label{display:flex;gap:10px;align-items:flex-start;font-size:clamp(16px,1.9vw,21px);margin:8px 0;cursor:pointer}
+.check input{width:24px;height:24px;margin-top:2px;flex:none}
+/* sort */
+.bank{display:flex;flex-wrap:wrap;gap:8px;min-height:60px;background:#f7fafc;border:2px dashed #cbd5e0;border-radius:12px;padding:10px;margin:8px 0}
+.card{background:#fff;border:2px solid var(--navy);border-radius:10px;padding:8px 12px;font-size:16px;font-weight:700;cursor:pointer;user-select:none}
+.card.sel{background:#fff3bf;border-color:var(--orange);transform:scale(1.05)}
+.card.bad{animation:shake .4s;border-color:var(--bad);background:#fde8e8}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.bins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.bins{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bin{border:3px solid;border-radius:12px;min-height:170px;padding:8px;background:#fff;cursor:pointer}
+.bin h4{margin:0 0 6px;font-size:15px;line-height:1.2}
+.bin .card{display:inline-block;margin:3px;font-size:14px;padding:5px 9px;cursor:default;border-width:2px}
+.bin.b0{border-color:var(--c0)}.bin.b0 h4{color:var(--c0)}
+.bin.b1{border-color:var(--c1)}.bin.b1 h4{color:var(--c1)}
+.bin.b2{border-color:var(--c2)}.bin.b2 h4{color:var(--c2)}
+.bin.b3{border-color:var(--c3)}.bin.b3 h4{color:var(--c3)}
+.bin.hot{background:#fffbea}
+.msg{font-weight:700;font-size:18px;min-height:28px;margin:6px 0}
+table.t{border-collapse:collapse;width:100%;font-size:16px}
+table.t th,table.t td{border:2px solid var(--navy);padding:6px 10px;text-align:left}
+table.t th{background:var(--navy);color:#fff}
+.eq{font-size:clamp(20px,2.6vw,30px);font-weight:800;color:var(--navy);margin:8px 0;font-variant-numeric:tabular-nums}
+.line{background:#fff;border:2px solid #d9e2ec;border-radius:10px;padding:8px 12px;margin:6px 0;font-size:clamp(16px,1.9vw,21px);font-variant-numeric:tabular-nums;display:none}
+.line.show{display:block;animation:fade .3s}
+footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid #d9e2ec;display:flex;justify-content:space-between;align-items:center;padding:10px 24px;gap:10px}
+footer .count{color:var(--mute);font-weight:600}
+details summary{cursor:pointer;font-weight:800;color:#553c9a;font-size:18px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Fast or Slow? Sorting Earth Processes by Time Scale</h1><div class="sub">Lesson 6 · Day 73 · Unit 5: Earth's Changing Surface · Focus: How fast do Earth processes work, and why does it matter?</div></div>
+  <div class="badge">Notebook pages 96-97</div>
+</header>
+<nav class="dots" id="dots"></nav>
+<main>
+
+<!-- 0 START -->
+<section class="step" id="start">
+  <div class="kicker">Start here · Today is a self-guided day</div>
+  <h2>Welcome. Here is today's plan.</h2>
+  <div class="grid">
+    <div>
+      <p class="big">Work through today's lesson <b>with your partner and on your own</b>. Your <b>notebook is your answer sheet</b>, and you hand it in at the end of class. Keep it neat; your teacher will check it.</p>
+      <div class="panel nb"><h3>Have ready</h3>
+        <ul><li>Your notebook and a pencil</li><li>A calculator</li><li>Your partner's set of <b>process cards</b></li><li>Your <b>Time-scale line</b> and <b>Rate math</b> glue-ins</li></ul></div>
+      <div class="panel nb"><h3>Set up your notebook (pages 96-97)</h3>
+        <ol><li>Title: <b>L6 Fast or Slow</b>. Add it to your table of contents.</li>
+        <li><b>Page 96:</b> Do Now on the first two lines, then glue in the <b>Time-scale line</b>.</li>
+        <li><b>Page 97:</b> Glue in <b>Rate math</b>, then <b>Why slow matters</b>, then the <b>Exit ticket</b> box.</li></ol></div>
+      <p class="note">Use <b>Next</b> or the arrow keys to move on.</p>
+    </div>
+    <div>
+      <div class="panel"><h3>Today's plan (50 minutes)</h3>
+        <table class="agenda">
+          <tr><th>Min</th><th>Step</th></tr>
+          <tr><td>5</td><td>1. Do Now: order four processes</td></tr>
+          <tr><td>5</td><td>2. Four time scales</td></tr>
+          <tr><td>18</td><td>3. Sort the process cards</td></tr>
+          <tr><td>12</td><td>4. Rate math</td></tr>
+          <tr><td>5</td><td>5. Why slow matters</td></tr>
+          <tr><td>5</td><td>6. Check your work + exit ticket</td></tr>
+        </table></div>
+      <details class="panel sub" open><summary>For the substitute</summary>
+        <ul>
+          <li>Students work from the <b>slides and this page</b> and their <b>notebooks</b>. <b>Chromebooks are optional.</b> You can project this page and click through each step on the timer shown.</li>
+          <li><b>Printed materials</b> the teacher left: process cards (1 set per pair), Time-scale line and Rate math glue-ins (1 per student), calculators.</li>
+          <li>Students work with a partner on the card sort; the rest is individual.</li>
+          <li><b>Collect notebooks</b> at the end of class. The <b>sub plan</b> (Google Doc) has the schedule, answer keys, and what to collect.</li>
+        </ul></details>
+    </div>
+  </div>
+</section>
+
+<!-- 1 DO NOW -->
+<section class="step" id="do-now">
+  <div class="kicker">Step 1 · Do Now · 5 minutes · Notebook page 96</div>
+  <h2>Do Now</h2>
+  <div class="grid">
+    <div>
+      <p class="big"><b>Order these from fastest to slowest:</b></p>
+      <ul class="big order"><li>a landslide</li><li>a mountain rising</li><li>a river flood</li><li>a canyon forming</li></ul>
+      <p class="big">Guess how long each one takes. <b>Share with a partner.</b></p>
+      <div class="panel nb"><h3>In your notebook, page 96</h3><p style="margin:0">Write your order and your time guesses on the <b>first two lines</b>.</p></div>
+    </div>
+    <div>
+      <div class="clock" id="dnClock">5:00</div>
+      <button class="btn alt" id="dnStart">Start timer</button>
+      <button class="btn ghost" id="dnPause">Pause</button>
+      <button class="btn ghost" id="dnReset">Reset</button>
+      <div><button class="btn" data-reveal="dnRev" style="margin-top:10px">Check my thinking</button></div>
+      <div class="reveal" id="dnRev"><b>Fastest to slowest:</b> a landslide (seconds), a river flood (hours to days), then a <b>mountain rising</b> and a <b>canyon forming</b>. Both of those take <b>millions of years</b>.<br>Did anything surprise you? Earth works on very different time scales.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 TIME SCALES -->
+<section class="step" id="time-scales">
+  <div class="kicker">Step 2 · About 5 minutes</div>
+  <h2>Four time scales</h2>
+  <div class="stage">
+    <canvas id="tsC" width="960" height="340" aria-label="Animated time line from seconds to millions of years"></canvas>
+    <button class="btn alt" id="tsPlay">Play the time line</button>
+  </div>
+  <div class="panel" style="margin-top:14px"><ul class="big" style="margin:0;padding-left:22px">
+    <li><b style="color:var(--c0)">Seconds to hours:</b> landslide, earthquake, rockfall.</li>
+    <li><b style="color:var(--c1)">Days to years:</b> volcanic eruption, flood, delta growth, beach storm erosion.</li>
+    <li><b style="color:var(--c2)">Hundreds to thousands of years:</b> soil formation, dune migration, a gravestone wearing away.</li>
+    <li><b style="color:var(--c3)">Millions of years:</b> uplift of mountains, a river cutting a canyon, seafloor spreading.</li></ul></div>
+  <div class="panel nb"><h3>Get ready for the card sort</h3><p style="margin:0">On your <b>Time-scale line</b> (page 96), label the four boxes with these four time scales.</p></div>
+</section>
+
+<!-- 3 SORT -->
+<section class="step" id="sort">
+  <div class="kicker">Step 3 · Sort the process cards · 18 minutes · Notebook page 96</div>
+  <h2>Sort the process cards</h2>
+  <div class="grid">
+    <div>
+      <div class="panel nb"><h3>Do this with your partner (paper cards)</h3>
+        <ol>
+          <li>Glue in the <b>Time-scale line</b> on page 96.</li>
+          <li>Place <b>each process card</b> on your line.</li>
+          <li>Mark each process as <b>fast or slow</b> and tell if it <b>builds up or tears down</b>.</li>
+          <li><b>Check:</b> did any card surprise you?</li>
+          <li>Be ready to <b>defend one card</b> to another pair.</li>
+        </ol></div>
+    </div>
+    <div>
+      <div class="panel"><h3>Check your line here</h3><p style="margin:0">Practice with the digital cards, then compare to your paper line. <b>Tap a card</b>, then <b>tap the time scale</b> where it belongs. Some cards can fit two places. Be ready to say <b>why</b>.</p></div>
+      <div class="clock" id="soClock" style="font-size:clamp(28px,4vw,42px)">18:00</div>
+      <button class="btn alt" id="soStart">Start timer</button>
+      <button class="btn ghost" id="soPause">Pause</button>
+      <button class="btn ghost" id="soReset">Reset</button>
+    </div>
+  </div>
+  <div class="bank" id="bank"></div>
+  <div class="msg" id="sortMsg"></div>
+  <div class="bins" id="bins"></div>
+  <p style="margin-top:12px">
+    <button class="btn ghost" id="sortReset">Start over</button>
+    <button class="btn" data-reveal="udRev">Build up or tear down?</button></p>
+  <div class="reveal" id="udRev">
+    <b>Builds up:</b> volcanic eruption, delta growth, uplift of the Himalayas, seafloor spreading, Hawaiian island chain forming, rift valley widening (internal processes).<br>
+    <b>Tears down:</b> landslide, flash flood, beach storm erosion, gravestone weathering, glacier carving a valley, river cutting the Grand Canyon, Appalachian erosion.<br>
+    <b>Both:</b> earthquake (shakes land, can lift or drop it), dune migration (moves sand), soil formation (rock breaks down, soil builds up). Explain your reason.</div>
+</section>
+
+<!-- 4 RATE MATH -->
+<section class="step" id="rate-math">
+  <div class="kicker">Step 4 · Rate math · 12 minutes · Notebook page 97</div>
+  <h2>Slow does not mean small</h2>
+  <div class="grid">
+    <div>
+      <div class="panel"><h3>Rate × time = change</h3>
+        <p class="big" style="margin:0">Everest rises about <b>4 mm per year</b>. How much does it rise over a long time?</p></div>
+      <div class="stage"><canvas id="rmC" width="640" height="360" aria-label="Everest uplift over different amounts of time"></canvas></div>
+      <button class="btn" data-rm="0">1 year</button><button class="btn" data-rm="1">1,000 years</button><button class="btn" data-rm="2">1 million years</button>
+      <div class="eq" id="rmEq">Pick a time.</div>
+    </div>
+    <div>
+      <div class="panel nb"><h3>In your notebook, page 97</h3>
+        <ol><li>Glue in <b>Rate math</b>.</li><li>Do the 1,000-year example above. <b>Show your work.</b></li>
+        <li>Then solve: <b>Seafloor spreads about 2 to 10 cm per year. How far in 10 million years?</b></li></ol>
+        <p class="note">Calculators are allowed. This is multiplication and changing units.</p></div>
+      <div class="clock" id="rmClock" style="font-size:clamp(28px,4vw,42px)">12:00</div>
+      <button class="btn alt" id="rmStart">Start timer</button>
+      <button class="btn ghost" id="rmPause">Pause</button>
+      <button class="btn ghost" id="rmReset">Reset</button>
+      <div class="panel" style="margin-top:14px"><h3>Seafloor spreading: check your steps</h3>
+        <p class="note">Try it in your notebook first. Then show the steps one at a time.</p>
+        <button class="btn" id="sfNext">Show next step</button><button class="btn ghost" id="sfReset">Hide steps</button>
+        <div class="line" data-sf="0"><b>Step 1.</b> Slow rate: 2 cm per year. Fast rate: 10 cm per year. Time: 10 million years (10,000,000 years).</div>
+        <div class="line" data-sf="1"><b>Step 2. Rate × time:</b><br>2 cm × 10,000,000 = <b>20,000,000 cm</b><br>10 cm × 10,000,000 = <b>100,000,000 cm</b></div>
+        <div class="line" data-sf="2"><b>Step 3. cm to m</b> (÷ 100):<br>20,000,000 cm = <b>200,000 m</b><br>100,000,000 cm = <b>1,000,000 m</b></div>
+        <div class="line" data-sf="3"><b>Step 4. m to km</b> (÷ 1,000):<br>200,000 m = <b>200 km</b><br>1,000,000 m = <b>1,000 km</b></div>
+        <div class="line" data-sf="4" style="background:#e6f4ea;border-color:var(--ok)"><b>Answer: about 200 to 1,000 km</b> in 10 million years.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 WHY SLOW MATTERS -->
+<section class="step" id="why-slow">
+  <div class="kicker">Step 5 · About 5 minutes · Notebook page 97</div>
+  <h2>Why slow matters</h2>
+  <div class="grid">
+    <div>
+      <div class="panel"><ul class="big" style="margin:0;padding-left:22px">
+        <li>A slow process can still change a landform <b>a lot</b> if it works for a <b>long time</b>.</li>
+        <li>Everest rises only <b>4 mm a year</b>, but that adds up to about <b>4 km</b> in 1 million years.</li></ul></div>
+      <div class="panel nb"><h3>In your notebook, page 97</h3><p style="margin:0">Under <b>Why slow matters</b>, write your answer:<br><b>How can a slow process still change a landform a lot?</b></p></div>
+      <div class="panel"><h3>Connect to the Everest Mystery</h3><p style="margin:0">Mountains rise slowly, but they also wear away slowly. A mountain's height is a <b>balance</b> between the two. You will use this idea again in Lessons 8 and 9.</p></div>
+    </div>
+    <div class="stage">
+      <canvas id="wsC" width="640" height="360" aria-label="Animation of slow change adding up over time"></canvas>
+      <button class="btn alt" id="wsPlay">Play: 4 mm a year, again and again</button>
+    </div>
+  </div>
+</section>
+
+<!-- 6 CHECK + EXIT -->
+<section class="step" id="exit-ticket">
+  <div class="kicker">Step 6 · Check your work + exit ticket · 5 minutes · Notebook page 97</div>
+  <h2>Exit ticket</h2>
+  <div class="grid">
+    <div>
+      <p class="big" style="font-size:clamp(22px,3vw,32px)"><b>A process that takes millions of years can still ______ because ______.</b></p>
+      <div class="panel nb"><h3>In your notebook</h3><p style="margin:0">Write your answer in the <b>Exit ticket box on page 97</b>.</p></div>
+      <div class="panel"><h3>Need help starting?</h3><ul><li>A fast process is ______.</li><li>A slow process is ______.</li><li>A slow process can still ______.</li></ul></div>
+      <div class="clock" id="exClock">5:00</div>
+      <button class="btn alt" id="exStart">Start timer</button>
+      <button class="btn ghost" id="exPause">Pause</button>
+      <button class="btn ghost" id="exReset">Reset</button>
+    </div>
+    <div>
+      <div class="panel check"><h3>Check your work first</h3>
+        <label><input type="checkbox"> My Do Now answer is on page 96.</label>
+        <label><input type="checkbox"> My Time-scale line has every card placed.</label>
+        <label><input type="checkbox"> Each card is marked fast or slow, and builds up or tears down.</label>
+        <label><input type="checkbox"> My rate math shows my work: rate × time = change.</label>
+        <label><input type="checkbox"> I wrote my Why slow matters answer on page 97.</label>
+        <label><input type="checkbox"> I answered the exit ticket on page 97.</label>
+      </div>
+      <div class="panel"><h3>Look ahead</h3><p style="margin:0">Warm-Up B on <b>Review Day (Tue, Dec 15)</b> includes time scales. Use your card line and rate math to study.</p></div>
+      <div class="panel warn" style="background:#fff1f0;border-left-color:var(--bad)"><h3>Before you leave</h3><p style="margin:0"><b>Hand in your notebook</b> at the end of class.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>
+  <button class="btn ghost" id="back">← Back</button>
+  <span class="count" id="count"></span>
+  <button class="btn" id="next">Next →</button>
+</footer>
+
+<script>
+(function(){
+var steps=[['start','Start'],['do-now','1. Do Now'],['time-scales','2. Time scales'],['sort','3. Card sort'],['rate-math','4. Rate math'],['why-slow','5. Why slow'],['exit-ticket','6. Exit ticket']];
+var cur=0;
+function $(i){return document.getElementById(i)}
+function mmss(ms){var s=Math.ceil(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+function clamp(v){return Math.max(0,Math.min(1,v))}
+var COL=['#2b6cb0','#2f855a','#b7791f','#9b2c2c'];
+
+/* ---- navigation ---- */
+function buildNav(){var d=$('dots');d.innerHTML='';steps.forEach(function(s,i){var b=document.createElement('button');b.textContent=s[1];b.onclick=function(){go(i)};d.appendChild(b)})}
+function go(i){
+  cur=Math.max(0,Math.min(steps.length-1,i));
+  steps.forEach(function(s,k){$(s[0]).classList.toggle('on',k===cur)});
+  var bs=$('dots').children;for(var k=0;k<bs.length;k++)bs[k].className=k===cur?'on':(k<cur?'done':'');
+  bs[cur].scrollIntoView({inline:'center',block:'nearest'});
+  $('back').disabled=cur===0;$('next').disabled=cur===steps.length-1;
+  $('count').textContent='Step '+(cur+1)+' of '+steps.length;
+  try{history.replaceState(null,'','#'+steps[cur][0])}catch(e){location.hash=steps[cur][0]}
+  window.scrollTo(0,0);
+  var id=steps[cur][0];
+  if(id==='time-scales')runTS();else if(id==='rate-math'){setRM(1)}else if(id==='why-slow')runWS();
+}
+$('back').onclick=function(){go(cur-1)};$('next').onclick=function(){go(cur+1)};
+document.addEventListener('keydown',function(e){
+  if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);
+  if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+});
+window.addEventListener('hashchange',function(){var h=location.hash.slice(1);for(var i=0;i<steps.length;i++)if(steps[i][0]===h&&i!==cur)go(i)});
+document.querySelectorAll('[data-reveal]').forEach(function(b){var o=b.textContent;b.onclick=function(){var r=$(b.getAttribute('data-reveal'));r.classList.toggle('show');b.textContent=r.classList.contains('show')?'Hide':o}});
+
+/* ---- timers ---- */
+function Timer(prefix,ms){
+  var t={left:ms,run:false,last:0,id:null};
+  function show(){$(prefix+'Clock').textContent=mmss(t.left)}
+  function loop(){if(!t.run)return;var n=performance.now();t.left-=n-t.last;t.last=n;if(t.left<=0){t.left=0;t.run=false}show();if(t.run)t.id=setTimeout(loop,250)}
+  $(prefix+'Start').onclick=function(){if(t.run)return;if(t.left<=0)t.left=ms;t.run=true;t.last=performance.now();loop()};
+  $(prefix+'Pause').onclick=function(){t.run=false;clearTimeout(t.id)};
+  $(prefix+'Reset').onclick=function(){t.run=false;clearTimeout(t.id);t.left=ms;show()};
+  show();
+}
+Timer('dn',5*60000);Timer('so',18*60000);Timer('rm',12*60000);Timer('ex',5*60000);
+
+/* ---- generic animation helper ---- */
+var anim={};
+function run(key,dur,frame,end){
+  if(anim[key])cancelAnimationFrame(anim[key]);var t0=performance.now();
+  function f(now){var p=clamp((now-t0)/dur);frame(p);if(p<1)anim[key]=requestAnimationFrame(f);else{anim[key]=0;if(end)end()}}
+  anim[key]=requestAnimationFrame(f);
+}
+function txt(x,s,px,py,size,col,al,wt){x.font=(wt||700)+' '+size+'px system-ui,Arial,sans-serif';x.fillStyle=col||'#102a43';x.textAlign=al||'left';x.fillText(s,px,py)}
+function rr(x,a,b,w,h,r,fill,stroke,lw){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||2;x.stroke()}}
+
+/* ---- time-scale animation ---- */
+var TSn=['Seconds to hours','Days to years','Hundreds to thousands of years','Millions of years'];
+var TSl=[['Seconds','to hours'],['Days','to years'],['Hundreds to','thousands of years'],['Millions','of years']];
+var TSex=[['landslide','earthquake','rockfall'],['volcanic eruption','flood','delta growth','beach storm erosion'],['soil formation','dune migration','gravestone wearing away'],['mountain uplift','canyon cutting','seafloor spreading']];
+var TSclock=['1 second','1 minute','1 hour','1 day','1 year','100 years','10,000 years','1 million years'];
+function drawTS(p){
+  var c=$('tsC'),x=c.getContext('2d'),W=c.width,H=c.height;
+  x.fillStyle='#f7fafc';x.fillRect(0,0,W,H);
+  var idx=Math.min(TSclock.length-1,Math.floor(p*TSclock.length*.999));
+  txt(x,TSclock[idx],W/2,48,34,'#102a43','center',800);
+  txt(x,'Time passing',W/2,72,15,'#52606d','center',600);
+  var bw=215,gap=20,x0=(W-4*bw-3*gap)/2;
+  for(var i=0;i<4;i++){
+    var bx=x0+i*(bw+gap),on=p>i/4-.02;
+    rr(x,bx,92,bw,200,12,on?'#fff':'#eef2f7',on?COL[i]:'#cbd5e0',4);
+    txt(x,TSl[i][0],bx+bw/2,116,17,on?COL[i]:'#a0aec0','center',800);txt(x,TSl[i][1],bx+bw/2,137,17,on?COL[i]:'#a0aec0','center',800);
+    if(on)TSex[i].forEach(function(s,j){var pp=clamp((p-i/4-.01-j*.025)/.05);x.globalAlpha=pp;txt(x,s,bx+bw/2,175+j*30,17,'#1f2933','center',600);x.globalAlpha=1});
+  }
+  /* sweep marker */
+  var mx=x0+p*(4*bw+3*gap);x.fillStyle='#c05621';x.beginPath();x.moveTo(mx,296);x.lineTo(mx-9,316);x.lineTo(mx+9,316);x.closePath();x.fill();
+  x.strokeStyle='#c05621';x.lineWidth=3;x.beginPath();x.moveTo(x0,320);x.lineTo(x0+4*bw+3*gap,320);x.stroke();
+  txt(x,'Faster',x0,336,14,'#52606d','left',700);txt(x,'Slower',x0+4*bw+3*gap,336,14,'#52606d','right',700);
+}
+function runTS(){run('ts',13000,drawTS)}
+$('tsPlay').onclick=runTS;
+drawTS(1);
+
+/* ---- card sort ---- */
+var cards=[
+ ['landslide',[0]],['earthquake',[0]],['volcanic eruption',[0,1]],['flash flood',[0,1]],
+ ['beach storm erosion',[1]],['delta growth',[1,2]],['dune migration',[2]],['soil formation',[2]],
+ ['gravestone weathering',[2]],['glacier carving a valley',[2,3]],['river cutting the Grand Canyon',[3]],['uplift of the Himalayas',[3]],
+ ['seafloor spreading',[3]],['Hawaiian island chain forming',[3]],['Appalachian erosion',[3]],['rift valley widening',[3]]
+];
+var sel=null,placed=0;
+function buildSort(){
+  var bank=$('bank');bank.innerHTML='';var bins=$('bins');bins.innerHTML='';sel=null;placed=0;$('sortMsg').textContent='Tap a card to start.';
+  cards.forEach(function(c,i){var d=document.createElement('div');d.className='card';d.textContent=c[0];d.setAttribute('data-i',i);d.onclick=function(){bank.querySelectorAll('.card').forEach(function(k){k.classList.remove('sel')});d.classList.add('sel');sel=d;$('sortMsg').textContent='Now tap the time scale for "'+c[0]+'".'};bank.appendChild(d)});
+  TSn.forEach(function(n,i){var b=document.createElement('div');b.className='bin b'+i;b.innerHTML='<h4>'+n+'</h4>';b.setAttribute('data-b',i);
+    b.onclick=function(){
+      if(!sel){$('sortMsg').textContent='Tap a card first.';return}
+      var ci=+sel.getAttribute('data-i'),ok=cards[ci][1];
+      if(ok.indexOf(i)>=0){
+        var primary=ok[0]===i;
+        sel.classList.remove('sel');sel.style.cursor='default';sel.onclick=null;b.appendChild(sel);placed++;
+        $('sortMsg').textContent=(ok.length>1&&!primary?'Accepted! This one can fit two places. Be ready to say why. ':'Yes! ')+(placed===cards.length?'All cards placed. Compare with your paper line.':'');
+        sel=null;
+      }else{
+        sel.classList.add('bad');var s=sel;setTimeout(function(){s.classList.remove('bad')},450);
+        $('sortMsg').textContent='Not quite. Does it take seconds, years, centuries, or millions of years? Try again.';
+      }
+    };bins.appendChild(b)});
+}
+$('sortReset').onclick=buildSort;buildSort();
+
+/* ---- rate math animation ---- */
+var RM=[
+ {unit:'mm',max:10,v:4,ticks:[0,2,4,6,8,10],ref:{n:'3 pennies stacked (about 4.5 mm)',v:4.5},time:'1 year',eq:'4 mm × 1 = 4 mm',sub:'about the thickness of 3 pennies',dur:1800},
+ {unit:'m',max:6,v:4,ticks:[0,1,2,3,4,5,6],ref:{n:'a person (about 1.7 m)',v:1.7},time:'1,000 years',eq:'4 mm × 1,000 = 4,000 mm = 4 m',sub:'taller than a basketball hoop (about 3 m)',dur:2600},
+ {unit:'km',max:10,v:4,ticks:[0,2,4,6,8,10],ref:{n:'Mount Everest today (8.8 km)',v:8.8},time:'1 million years',eq:'4 mm × 1,000,000 = 4,000,000 mm = 4,000 m = 4 km',sub:'about half the height of Everest',dur:3600}
+];
+var rmCur=1;
+function drawRM(i,p){
+  var s=RM[i],c=$('rmC'),x=c.getContext('2d'),W=c.width,H=c.height,top=40,bot=H-50,hh=bot-top;
+  x.fillStyle='#f7fafc';x.fillRect(0,0,W,H);
+  x.strokeStyle='#718096';x.lineWidth=2;x.fillStyle='#52606d';x.font='600 14px system-ui,Arial';
+  s.ticks.forEach(function(t){var y=bot-t/s.max*hh;x.beginPath();x.moveTo(90,y);x.lineTo(110,y);x.stroke();x.textAlign='right';x.fillText(t+' '+s.unit,84,y+5)});
+  x.beginPath();x.moveTo(110,top);x.lineTo(110,bot);x.stroke();
+  x.fillStyle='#8a6a3b';x.fillRect(110,bot,W-130,10);
+  /* mountain bar */
+  var ph=ease(p),h=s.v*ph/s.max*hh;
+  x.fillStyle='#c05621';x.fillRect(180,bot-h,110,h);
+  txt(x,(s.v*ph).toFixed(ph<1?1:0)+' '+s.unit,235,bot-h-8,18,'#c05621','center',800);
+  txt(x,'Everest rise',235,bot+32,15,'#52606d','center',700);
+  /* reference */
+  var ry=bot-s.ref.v/s.max*hh;
+  x.setLineDash([6,5]);x.strokeStyle='#2b6cb0';x.lineWidth=2;x.beginPath();x.moveTo(110,ry);x.lineTo(W-20,ry);x.stroke();x.setLineDash([]);
+  x.fillStyle='#2b6cb0';x.fillRect(350,ry-2,10,4);
+  txt(x,s.ref.n,360,ry-8,16,'#2b6cb0','left',700);
+  txt(x,s.time+' of rising',W-24,top-12,20,'#102a43','right',800);
+  /* year counter */
+  var yrs=[1,1000,1000000][i],cnt=Math.round(yrs*ph);
+  txt(x,cnt.toLocaleString()+' years passed',W-24,H-14,16,'#52606d','right',700);
+}
+function setRM(i){
+  rmCur=i;
+  document.querySelectorAll('[data-rm]').forEach(function(b){b.classList.toggle('on',+b.getAttribute('data-rm')===i)});
+  $('rmEq').textContent=RM[i].eq+'  ('+RM[i].sub+')';
+  run('rm',RM[i].dur,function(p){drawRM(i,p)});
+}
+document.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=function(){setRM(+b.getAttribute('data-rm'))}});
+drawRM(1,1);
+var sfStep=-1,sfLines=document.querySelectorAll('[data-sf]');
+$('sfNext').onclick=function(){if(sfStep<sfLines.length-1){sfStep++;sfLines[sfStep].classList.add('show')}};
+$('sfReset').onclick=function(){sfStep=-1;sfLines.forEach(function(l){l.classList.remove('show')})};
+
+/* ---- why slow matters animation ---- */
+function drawWS(p){
+  var c=$('wsC'),x=c.getContext('2d'),W=c.width,H=c.height;
+  x.fillStyle='#e8f4fc';x.fillRect(0,0,W,H);
+  var yrs=Math.round(1000000*Math.pow(p,3)),mm=yrs*4,hh=Math.min(1,mm/4000000);
+  x.fillStyle='#8a6a3b';x.fillRect(0,H-50,W,50);
+  /* mountain grows */
+  var peak=30+hh*(H-50-70);
+  x.fillStyle='#8d8272';x.beginPath();x.moveTo(120,H-50);x.lineTo(320,H-50-(peak-30));x.lineTo(520,H-50);x.closePath();x.fill();
+  x.fillStyle='#fff';x.beginPath();x.moveTo(320,H-50-(peak-30));x.lineTo(320-28*hh,H-50-(peak-30)+36*hh);x.lineTo(320+28*hh,H-50-(peak-30)+36*hh);x.closePath();x.fill();
+  txt(x,yrs.toLocaleString()+' years',24,40,26,'#102a43','left',800);
+  var m=mm/1000,label=m<1?mm.toLocaleString()+' mm':(m<1000?m.toLocaleString(undefined,{maximumFractionDigits:1})+' m':(m/1000).toFixed(2)+' km');
+  txt(x,'Risen so far: '+label,24,72,20,'#c05621','left',800);
+  txt(x,'4 mm per year, every year',W-24,40,16,'#52606d','right',700);
+}
+function runWS(){run('ws',9000,drawWS)}
+$('wsPlay').onclick=runWS;drawWS(1);
+
+buildNav();
+var h=location.hash.slice(1),start=0;for(var i=0;i<steps.length;i++)if(steps[i][0]===h)start=i;
+go(start);
+})();
+</script>
+</body>
+</html>
