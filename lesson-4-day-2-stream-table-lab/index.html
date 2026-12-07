@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 4, Day 71: Stream Table Erosion Lab</title>
+<style>
+:root{--navy:#102a43;--orange:#c05621;--sky:#eef5fb;--ink:#1f2933;--mute:#52606d;--ok:#2f855a;--bad:#c53030}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:12px 24px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(18px,2.4vw,28px);margin:0}
+header .sub{font-size:14px;opacity:.85}
+.badge{background:#fff3bf;color:#7c2d12;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+nav.dots{display:flex;gap:6px;padding:10px 24px;background:var(--sky);overflow-x:auto}
+nav.dots button{flex:1 0 auto;border:2px solid transparent;background:#fff;color:var(--navy);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer;min-width:88px}
+nav.dots button.done{background:#d9e8f5}
+nav.dots button.on{border-color:var(--orange);background:#fff3bf}
+main{max-width:1200px;margin:0 auto;padding:20px 24px 100px}
+.step{display:none}.step.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.kicker{color:var(--orange);font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase}
+h2{font-size:clamp(26px,4vw,42px);margin:4px 0 12px;color:var(--navy)}
+.big{font-size:clamp(18px,2.1vw,25px);line-height:1.45}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--sky);border-left:6px solid var(--navy);border-radius:10px;padding:14px 18px;margin:12px 0}
+.panel.nb{background:#fff8e6;border-left-color:var(--orange)}
+.panel.warn{background:#fff1f0;border-left-color:var(--bad)}
+.panel h3{margin:0 0 6px;font-size:18px}
+.panel ul,.panel ol{margin:6px 0 0;padding-left:22px}
+.panel li{margin:4px 0}
+.stage{background:#fff;border:2px solid #d9e2ec;border-radius:14px;padding:8px;text-align:center}
+.stage canvas{width:100%;height:auto;display:block;border-radius:8px}
+button.btn{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:17px;font-weight:700;cursor:pointer;margin:4px 6px 4px 0}
+button.btn.alt{background:var(--orange)}
+button.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+button.btn:disabled{opacity:.45;cursor:default}
+.clock{font-variant-numeric:tabular-nums;font-size:clamp(34px,5vw,56px);font-weight:800;color:var(--navy);margin:6px 0}
+.note{font-size:14px;color:var(--mute);margin:4px 0}
+.reveal{display:none;background:#e6f4ea;border-left:6px solid var(--ok);border-radius:10px;padding:10px 16px;margin:10px 0;font-size:clamp(17px,2vw,21px)}
+.reveal.show{display:block}
+.counts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font-size:clamp(16px,1.8vw,20px);font-weight:700;margin:4px 0}
+.counts .e{color:#b7410e}.counts .d{color:#2b6cb0}
+.bars{margin:10px 0}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:700;font-size:18px}
+.bar .lab{width:130px;flex:none}
+.bar .track{flex:1;background:#e5edf5;border-radius:8px;height:30px;overflow:hidden}
+.bar .fill{height:100%;width:0;background:var(--orange);transition:width .2s;display:flex;align-items:center;justify-content:flex-end;color:#fff;padding-right:8px;font-size:15px}
+.bar .fill.g{background:#2b6cb0}
+.check label{display:flex;gap:10px;align-items:flex-start;font-size:clamp(16px,1.9vw,21px);margin:8px 0;cursor:pointer}
+.check input{width:24px;height:24px;margin-top:2px;flex:none}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.roles div{background:#fff;border:2px solid var(--navy);border-radius:10px;padding:10px;text-align:center;font-weight:700}
+footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid #d9e2ec;display:flex;justify-content:space-between;align-items:center;padding:10px 24px;gap:10px}
+footer .count{color:var(--mute);font-weight:600}
+.qlist{font-size:clamp(18px,2.1vw,25px);line-height:1.5}
+.qlist li{margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Stream Table Erosion Lab</h1><div class="sub">Lesson 4 · Day 71 · Unit 5: Earth's Changing Surface · Focus: How do weathering and erosion break rock down and move it away?</div></div>
+  <div class="badge">Notebook pages 92-93</div>
+</header>
+<nav class="dots" id="dots"></nav>
+<main>
+
+<!-- 1 DO NOW -->
+<section class="step" id="do-now">
+  <div class="kicker">Step 1 · Do Now · 5 minutes · Notebook page 92</div>
+  <h2>Do Now</h2>
+  <div class="grid">
+    <div>
+      <p class="big" style="font-size:clamp(22px,3vw,34px)"><b>What is the difference between weathering and erosion?</b></p>
+      <div class="panel nb"><h3>In your notebook</h3>
+        <ul><li>Write your answer on the <b>Do Now at the top of page 92</b>.</li>
+        <li>Today's title is the same as yesterday's: <b>L4 Weathering and Erosion</b>. Keep working on your page 92-93 spread.</li></ul></div>
+      <div class="clock" id="dnClock">5:00</div>
+      <button class="btn alt" id="dnStart">Start timer</button>
+      <button class="btn ghost" id="dnPause">Pause</button>
+      <button class="btn ghost" id="dnReset">Reset</button>
+    </div>
+    <div>
+      <div class="panel"><h3>Think back to yesterday</h3><ul>
+        <li>Shaking the sugar cube <b>broke it</b> into smaller pieces.</li>
+        <li>The crushed cube <b>dissolved</b> faster than the whole cube.</li>
+        <li>Erosion was "the next step." What does erosion do?</li></ul></div>
+      <button class="btn" data-reveal="dnRev">Check my thinking</button>
+      <div class="reveal" id="dnRev"><b>Weathering</b> breaks rock down (or dissolves it) <b>in place</b>. <b>Erosion</b> <b>moves</b> the pieces away, carried by water, wind, ice, or gravity.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 SET UP -->
+<section class="step" id="set-up">
+  <div class="kicker">Step 2 · Set up your stream table · About 5 minutes</div>
+  <h2>Set up your station</h2>
+  <div class="grid">
+    <div>
+      <div class="panel"><h3>Your group needs</h3>
+        <div class="check">
+          <label><input type="checkbox"> Stream table or long tray</label>
+          <label><input type="checkbox"> Sand</label>
+          <label><input type="checkbox"> Cup of water (the <b>same amount</b> every trial)</label>
+          <label><input type="checkbox"> Books to prop up one end</label>
+          <label><input type="checkbox"> Paper towels</label>
+          <label><input type="checkbox"> Your notebook, pencil, and the <b>Stream table sketches</b> sheet</label>
+        </div></div>
+      <div class="panel"><h3>Pick group roles</h3>
+        <div class="roles"><div>Pourer<br><span class="note">pours the water</span></div><div>Recorder<br><span class="note">sketches the trials</span></div><div>Timer<br><span class="note">keeps time, checks the steps</span></div></div></div>
+    </div>
+    <div class="stage">
+      <canvas id="setupC" width="640" height="360" aria-label="A stream table with sand propped up on books"></canvas>
+      <p class="note">The books lift the top end. More books means a steeper slope.</p>
+      <button class="btn ghost" id="setupGentle">1 book (gentle)</button>
+      <button class="btn ghost" id="setupSteep">3 books (steep)</button>
+    </div>
+  </div>
+  <div class="panel nb"><h3>In your notebook, page 92</h3><p style="margin:0">Glue in the <b>Stream table sketches</b>. You will sketch each trial <b>before</b> and <b>after</b>.</p></div>
+</section>
+
+<!-- 3 TRIAL 1 -->
+<section class="step" id="trial-1">
+  <div class="kicker">Step 3 · Trial 1: Gentle slope · About 12 minutes · Notebook page 92</div>
+  <h2>Trial 1: Gentle slope</h2>
+  <div class="grid">
+    <div class="stage">
+      <canvas id="g1C" width="640" height="360" aria-label="Animated stream table with a gentle slope"></canvas>
+      <div class="counts"><span class="e">Sand picked up (E): <span id="g1E">0</span></span><span class="d">Sand dropped (D): <span id="g1D">0</span></span></div>
+      <button class="btn alt" id="g1Pour">Pour the water</button>
+      <button class="btn ghost" id="g1Reset">Smooth the sand again</button>
+      <p class="note">Animation counts are a model. Your real tray will look different.</p>
+    </div>
+    <div>
+      <div class="panel"><h3>Do this</h3>
+        <ol>
+          <li>Build a <b>sand slope</b> with <b>1 book</b> under the top end. Smooth the sand.</li>
+          <li><b>Sketch the sand BEFORE</b> in the Trial 1 box.</li>
+          <li><b>Pour the water slowly</b> at the top. Use the whole cup.</li>
+          <li><b>Sketch the sand AFTER.</b></li>
+          <li>Mark <b>E</b> where sand was <b>picked up</b> and <b>D</b> where it was <b>dropped</b>.</li>
+        </ol></div>
+      <div class="panel nb"><h3>Page 92</h3><p style="margin:0">Mark <b>E</b> (erosion) and <b>D</b> (deposition) on your Trial 1 sketch.</p></div>
+      <div class="clock" id="t1Clock">12:00</div>
+      <button class="btn alt" id="t1Start">Start timer</button>
+      <button class="btn ghost" id="t1Pause">Pause</button>
+      <button class="btn ghost" id="t1Reset">Reset</button>
+    </div>
+  </div>
+</section>
+
+<!-- 4 TRIAL 2 -->
+<section class="step" id="trial-2">
+  <div class="kicker">Step 4 · Trial 2: Steeper slope · About 12 minutes · Notebook page 92</div>
+  <h2>Trial 2: Steeper slope</h2>
+  <div class="grid">
+    <div class="stage">
+      <canvas id="s2C" width="640" height="360" aria-label="Animated stream table with a steep slope"></canvas>
+      <div class="counts"><span class="e">Sand picked up (E): <span id="s2E">0</span></span><span class="d">Sand dropped (D): <span id="s2D">0</span></span></div>
+      <button class="btn alt" id="s2Pour">Pour the water</button>
+      <button class="btn ghost" id="s2Reset">Smooth the sand again</button>
+      <p class="note">Same amount of water as Trial 1. Only the slope changed.</p>
+    </div>
+    <div>
+      <div class="panel warn"><h3>Keep it fair</h3><p style="margin:0">Use the <b>same amount of water</b> as Trial 1. Smooth the sand back to the same shape. Only the <b>slope</b> should change.</p></div>
+      <div class="panel"><h3>Do this</h3>
+        <ol>
+          <li><b>Stack more books</b> to make the slope steeper. Smooth the sand again.</li>
+          <li><b>Sketch the sand BEFORE</b> in the Trial 2 box.</li>
+          <li><b>Pour the same amount of water slowly</b> at the top.</li>
+          <li><b>Sketch the sand AFTER.</b> Mark <b>E</b> and <b>D</b>.</li>
+          <li>Compare Trial 1 and Trial 2. What looks different?</li>
+        </ol></div>
+      <div class="clock" id="t2Clock">12:00</div>
+      <button class="btn alt" id="t2Start">Start timer</button>
+      <button class="btn ghost" id="t2Pause">Pause</button>
+      <button class="btn ghost" id="t2Reset">Reset</button>
+    </div>
+  </div>
+</section>
+
+<!-- 5 DEBRIEF -->
+<section class="step" id="debrief">
+  <div class="kicker">Step 5 · Debrief · 10 minutes · Notebook page 93</div>
+  <h2>Where did the sand go?</h2>
+  <div class="grid">
+    <div>
+      <div class="stage">
+        <canvas id="cmpG" width="640" height="360" aria-label="Gentle slope trial"></canvas>
+        <canvas id="cmpS" width="640" height="360" aria-label="Steep slope trial" style="margin-top:8px"></canvas>
+        <button class="btn alt" id="cmpPour">Pour both</button>
+        <button class="btn ghost" id="cmpReset">Reset both</button>
+      </div>
+      <div class="bars">
+        <div class="bar"><span class="lab">Gentle</span><div class="track"><div class="fill g" id="barG"></div></div></div>
+        <div class="bar"><span class="lab">Steep</span><div class="track"><div class="fill" id="barS"></div></div></div>
+        <p class="note">Bars show how much sand was picked up (E) in the model.</p>
+      </div>
+    </div>
+    <div>
+      <div class="panel nb"><h3>Answer on page 93</h3>
+        <ol class="qlist" style="font-size:clamp(17px,1.9vw,22px)">
+          <li><b>Pick up and drop:</b> Where was sand picked up (erosion)? Where was it dropped (deposition)?</li>
+          <li><b>Slope and speed:</b> Which slope eroded more? What does that tell you about fast-moving water?</li>
+        </ol></div>
+      <div class="clock" id="dbClock">10:00</div>
+      <button class="btn alt" id="dbStart">Start timer</button>
+      <button class="btn ghost" id="dbPause">Pause</button>
+      <button class="btn ghost" id="dbReset">Reset</button>
+      <button class="btn" data-reveal="dbRev" style="margin-top:10px">Check my thinking</button>
+      <div class="reveal" id="dbRev"><b>Picked up (erosion):</b> high on the slope, where the water moves fastest. <b>Dropped (deposition):</b> at the bottom, where the water slows down.<br><b>The steeper slope eroded more.</b> Faster water has more energy, so it picks up and carries more sediment.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 CLEAN UP + EXIT -->
+<section class="step" id="exit-ticket">
+  <div class="kicker">Step 6 · Clean up, then exit ticket · 5 minutes · Notebook page 93</div>
+  <h2>Clean up and exit ticket</h2>
+  <div class="grid">
+    <div>
+      <div class="panel warn"><h3>Clean up first</h3>
+        <div class="check">
+          <label><input type="checkbox"> Empty water into the bucket or tub, not the sink.</label>
+          <label><input type="checkbox"> Pour sand back into its container.</label>
+          <label><input type="checkbox"> Wipe the tray and table with paper towels.</label>
+          <label><input type="checkbox"> Return books, cups, and trays to the cart.</label>
+          <label><input type="checkbox"> Check that your sketches and answers are done.</label>
+        </div></div>
+    </div>
+    <div>
+      <p class="big" style="font-size:clamp(22px,3vw,32px)"><b>Weathering ______, erosion ______, deposition ______.</b></p>
+      <div class="panel nb"><h3>In your notebook</h3><p style="margin:0">Write your answer in the <b>Exit ticket box on page 93</b>.</p></div>
+      <div class="clock" id="exClock">5:00</div>
+      <button class="btn alt" id="exStart">Start timer</button>
+      <button class="btn ghost" id="exPause">Pause</button>
+      <button class="btn ghost" id="exReset">Reset</button>
+      <p class="note">Tomorrow (Day 72): Deposition Landforms, notebook pages 94-95.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>
+  <button class="btn ghost" id="back">← Back</button>
+  <span class="count" id="count"></span>
+  <button class="btn" id="next">Next →</button>
+</footer>
+
+<script>
+(function(){
+var steps=[['do-now','1. Do Now'],['set-up','2. Set up'],['trial-1','3. Trial 1'],['trial-2','4. Trial 2'],['debrief','5. Debrief'],['exit-ticket','6. Clean up + exit']];
+var cur=0;
+function $(i){return document.getElementById(i)}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function mmss(ms){var s=Math.ceil(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+
+/* ----- navigation ----- */
+function buildNav(){var d=$('dots');d.innerHTML='';steps.forEach(function(s,i){var b=document.createElement('button');b.textContent=s[1];b.onclick=function(){go(i)};d.appendChild(b)})}
+function go(i){
+  cur=Math.max(0,Math.min(steps.length-1,i));
+  steps.forEach(function(s,k){$(s[0]).classList.toggle('on',k===cur)});
+  var bs=$('dots').children;for(var k=0;k<bs.length;k++)bs[k].className=k===cur?'on':(k<cur?'done':'');
+  bs[cur].scrollIntoView({inline:'center',block:'nearest'});
+  $('back').disabled=cur===0;$('next').disabled=cur===steps.length-1;
+  $('count').textContent='Step '+(cur+1)+' of '+steps.length;
+  try{history.replaceState(null,'','#'+steps[cur][0])}catch(e){location.hash=steps[cur][0]}
+  window.scrollTo(0,0);
+  var id=steps[cur][0];
+  if(id==='set-up')activate([setup]);
+  else if(id==='trial-1')activate([g1]);
+  else if(id==='trial-2')activate([s2]);
+  else if(id==='debrief')activate([cmpG,cmpS]);
+  else activate([]);
+}
+$('back').onclick=function(){go(cur-1)};$('next').onclick=function(){go(cur+1)};
+document.addEventListener('keydown',function(e){
+  if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);
+  if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+});
+window.addEventListener('hashchange',function(){var h=location.hash.slice(1);for(var i=0;i<steps.length;i++)if(steps[i][0]===h&&i!==cur)go(i)});
+document.querySelectorAll('[data-reveal]').forEach(function(b){var o=b.textContent;b.onclick=function(){var r=$(b.getAttribute('data-reveal'));r.classList.toggle('show');b.textContent=r.classList.contains('show')?'Hide':o}});
+
+/* ----- timers ----- */
+function Timer(prefix,ms){
+  var t={left:ms,run:false,last:0,id:null};
+  function show(){$(prefix+'Clock').textContent=mmss(t.left)}
+  function loop(){if(!t.run)return;var n=performance.now();t.left-=n-t.last;t.last=n;if(t.left<=0){t.left=0;t.run=false}show();if(t.run)t.id=setTimeout(loop,250)}
+  $(prefix+'Start').onclick=function(){if(t.run)return;if(t.left<=0)t.left=ms;t.run=true;t.last=performance.now();loop()};
+  $(prefix+'Pause').onclick=function(){t.run=false;clearTimeout(t.id)};
+  $(prefix+'Reset').onclick=function(){t.run=false;clearTimeout(t.id);t.left=ms;show()};
+  show();
+}
+Timer('dn',5*60000);Timer('t1',12*60000);Timer('t2',12*60000);Timer('db',10*60000);Timer('ex',5*60000);
+
+/* ----- stream table simulation ----- */
+var LS=380,LF=130,S=LS+LF,COL=4,NC=Math.ceil(S/COL),TABLE=300,FLAT=282,BASE=22;
+function createStream(canvasId,deg,opts){
+  opts=opts||{};
+  var c=$(canvasId),x=c.getContext('2d'),W=c.width,H=c.height;
+  var th=deg*Math.PI/180,x0=60,y0=FLAT-LS*Math.sin(th);
+  var hs,init,P,spawned,frame,eroded,deposited,done,pouring;
+  var TOTAL=520;
+  function pt(s){return s<=LS?{x:x0+s*Math.cos(th),y:y0+s*Math.sin(th)}:{x:x0+LS*Math.cos(th)+(s-LS),y:FLAT}}
+  function surf(s){var i=Math.max(0,Math.min(NC-1,Math.floor(s/COL))),p=pt(s);return {x:p.x,y:p.y-hs[i]}}
+  var VS=4.2*Math.sin(th)/Math.sin(25*Math.PI/180);
+  function reset(){
+    hs=new Float32Array(NC);for(var i=0;i<NC;i++)hs[i]=BASE;init=Float32Array.from(hs);
+    P=[];spawned=0;frame=0;eroded=0;deposited=0;done=false;pouring=false;update();
+  }
+  function update(){if(opts.onUpdate)opts.onUpdate(eroded,deposited,done)}
+  function start(){if(pouring||done)return;pouring=true}
+  function addH(i,a){if(i>=0&&i<NC)hs[i]=Math.max(0,hs[i]+a)}
+  function dump(col){var c0=Math.max(Math.floor(LS/COL)+1,col+Math.floor(rnd(-2,10)));for(var d=-7;d<=7;d++){var k=c0+d;if(k>=Math.floor(LS/COL)&&k<NC&&hs[k]<BASE+34)hs[k]+=1.3*(1-Math.abs(d)/8)}}
+  function step(){
+    if(!pouring&&!P.length)return;
+    frame++;
+    if(pouring&&spawned<TOTAL){for(var k=0;k<4&&spawned<TOTAL;k++,spawned++)P.push({s:rnd(0,8),v:VS,load:0,dead:false})}
+    for(var sub=0;sub<2;sub++)P.forEach(function(p){
+      if(p.dead)return;
+      var col=Math.floor(p.s/COL);
+      if(p.s<LS){
+        p.v=VS;
+        if(!p.load&&col>0&&hs[col]>2&&Math.random()<.00035*p.v*p.v){addH(col,-2.4);addH(col+1,-1.2);addH(col-1,-1.2);p.load=1;eroded++}
+      }else{
+        p.v*=.965;
+        if(p.load&&p.v<rnd(.7,1.6)){dump(col);p.load=0;deposited++}
+      }
+      p.s+=p.v*.5;
+      if(p.s>=S||p.v<.12){
+        if(p.load){dump(Math.min(NC-1,col));deposited++;p.load=0}
+        p.dead=true;
+      }
+    });
+    P=P.filter(function(p){return !p.dead});
+    if(spawned>=TOTAL&&!P.length&&pouring){pouring=false;done=true}
+    update();
+  }
+  function label(txt,px,py,col){x.font='700 17px system-ui,Arial,sans-serif';x.textAlign='center';x.fillStyle=col;x.beginPath();x.arc(px,py,16,0,7);x.fill();x.fillStyle='#fff';x.fillText(txt,px,py+6)}
+  function draw(){
+    x.fillStyle='#f4f8fb';x.fillRect(0,0,W,H);
+    x.fillStyle='#b08968';x.fillRect(0,TABLE,W,H-TABLE);
+    /* books */
+    var bh=FLAT-y0+6,nb=Math.max(1,Math.round(bh/52)),bw=70,bx=x0-20,cols=['#2b6cb0','#c05621','#2f855a','#6b46c1'];
+    for(var b=0;b<nb;b++){x.fillStyle=cols[b%4];x.fillRect(bx,TABLE-(b+1)*(bh/nb),bw,bh/nb-2)}
+    /* tray bottom */
+    x.strokeStyle='#475569';x.lineWidth=8;x.lineJoin='round';x.beginPath();var p=pt(0);x.moveTo(p.x,p.y+4);p=pt(LS);x.lineTo(p.x,p.y+4);p=pt(S);x.lineTo(p.x,p.y+4);x.stroke();
+    /* sand */
+    x.fillStyle='#e3c47f';x.beginPath();var q=pt(0);x.moveTo(q.x,q.y);
+    for(var i=0;i<NC;i++){var s=surf(i*COL+COL/2);x.lineTo(s.x,s.y)}
+    for(var j=NC-1;j>=0;j--){var r=pt(j*COL+COL/2);x.lineTo(r.x,r.y)}
+    x.closePath();x.fill();
+    /* water */
+    P.forEach(function(w){var s=surf(w.s);x.fillStyle=w.load?'#8a6a3b':'rgba(40,130,200,.85)';x.beginPath();x.arc(s.x,s.y-3,w.load?3:2.6,0,7);x.fill()});
+    /* cup */
+    if(pouring&&spawned<TOTAL){var cp=pt(8);x.save();x.translate(cp.x-6,cp.y-52);x.rotate(.7);x.fillStyle='#e2e8f0';x.strokeStyle='#475569';x.lineWidth=3;x.fillRect(-18,-24,36,40);x.strokeRect(-18,-24,36,40);x.restore()}
+    else if(!pouring&&!done){var cp2=pt(8);x.fillStyle='#e2e8f0';x.strokeStyle='#475569';x.lineWidth=3;x.fillRect(cp2.x-20,cp2.y-78,36,40);x.strokeRect(cp2.x-20,cp2.y-78,36,40);x.fillStyle='#4aa3df';x.fillRect(cp2.x-17,cp2.y-62,30,21);x.font='700 13px system-ui,Arial';x.textAlign='center';x.fillStyle='#102a43';x.fillText('1 cup',cp2.x-2,cp2.y-84)}
+    /* labels */
+    x.font='700 16px system-ui,Arial,sans-serif';x.textAlign='left';x.fillStyle='#102a43';
+    x.fillText(deg<15?'Gentle slope':'Steep slope',W-170,28);
+    x.font='600 14px system-ui,Arial,sans-serif';x.fillStyle='#52606d';x.fillText('Water: '+(pouring||done?'1 cup':'ready'),W-170,48);
+    if(done){
+      var be=0,bi=1,bd=0,bj=LS/COL+2;
+      for(var a=2;a<LS/COL;a++){var d1=init[a]-hs[a];if(d1>be){be=d1;bi=a}}
+      for(var f=Math.floor(LS/COL);f<NC;f++){var d2=hs[f]-init[f];if(d2>bd){bd=d2;bj=f}}
+      var ep=surf(bi*COL),dp=surf(bj*COL);
+      label('E',ep.x,Math.max(30,ep.y-40),'#b7410e');label('D',dp.x,Math.max(30,dp.y-40),'#2b6cb0');
+      x.font='700 14px system-ui,Arial';x.fillStyle='#b7410e';x.textAlign='center';x.fillText('picked up',ep.x,Math.max(30,ep.y-40)+34);
+      x.fillStyle='#2b6cb0';x.fillText('dropped',dp.x,Math.max(30,dp.y-40)+34);
+    }
+  }
+  reset();
+  return {reset:reset,start:start,step:step,draw:draw,isDone:function(){return done}};
+}
+
+/* setup picture (no water, switch slope) */
+var setup=(function(){
+  var s=createStream('setupC',10);
+  var cur=10,c=$('setupC');
+  function set(d){cur=d;s=createStream('setupC',d)}
+  $('setupGentle').onclick=function(){set(10)};
+  $('setupSteep').onclick=function(){set(25)};
+  return {reset:function(){},start:function(){},step:function(){s.step()},draw:function(){s.draw()}};
+})();
+
+var g1=createStream('g1C',10,{onUpdate:function(e,d){$('g1E').textContent=e;$('g1D').textContent=d}});
+var s2=createStream('s2C',25,{onUpdate:function(e,d){$('s2E').textContent=e;$('s2D').textContent=d}});
+var maxE=1,er={g:0,s:0};
+function bars(){
+  var e1=er.g,e2=er.s;maxE=Math.max(maxE,e1,e2,1);
+  $('barG').style.width=(e1/maxE*100)+'%';$('barG').textContent=e1||'';
+  $('barS').style.width=(e2/maxE*100)+'%';$('barS').textContent=e2||'';
+}
+var cmpG=createStream('cmpG',10,{onUpdate:function(e){er.g=e;bars()}});
+var cmpS=createStream('cmpS',25,{onUpdate:function(e){er.s=e;bars()}});
+$('g1Pour').onclick=function(){g1.start()};$('g1Reset').onclick=function(){g1.reset()};
+$('s2Pour').onclick=function(){s2.start()};$('s2Reset').onclick=function(){s2.reset()};
+$('cmpPour').onclick=function(){cmpG.start();cmpS.start()};
+$('cmpReset').onclick=function(){cmpG.reset();cmpS.reset();er.g=0;er.s=0;maxE=1;bars()};
+
+var active=[];
+function activate(list){active=list}
+function loop(){active.forEach(function(s){s.step();s.draw()});requestAnimationFrame(loop)}
+
+buildNav();
+var h=location.hash.slice(1),start=0;for(var i=0;i<steps.length;i++)if(steps[i][0]===h)start=i;
+go(start);loop();
+})();
+</script>
+</body>
+</html>
