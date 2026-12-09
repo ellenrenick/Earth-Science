@@ -4,6 +4,10 @@ Built from scratch, one rule at a time. Assessment details live in the Assessmen
 
 Source: Claude Doc "Earth Science Unit Building Rules (New)" (2026-12-09).
 
+## Students
+
+Earth Science is a remedial 11th grade class where most students are well below grade reading level (6th grade or lower), and often have IEPs for specific learning disabilities. All lessons must be able to be done in 45 minutes by these students.
+
 ## Build order
 
 1. **Build the CSA first, then the CFAs (warm-ups).** Both follow the Assessment Building Rules.
