@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 5 Mid-Unit Review: Building Up and Tearing Down</title>
+<meta name="claude:search" content="An interactive web review for a high school Earth science unit on landforms. Students pick a review on internal processes, on weathering, erosion and deposition, or a Grand Canyon rate extension, read short notes, check quick practice questions, type answers, and copy them to paste into a course site.">
+<style>
+:root{--bg:#eef4f3;--surface:#fff;--ink:#12303a;--muted:#4b6670;--line:#cbdadc;--accent:#0b6e7f;--gold:#f0b429;--goldbg:#fff3cf;--good:#1d7a46;--goodbg:#e2f4e8;--focus:#1a5fd0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,sans-serif;padding:20px 16px 60px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:1.9rem;line-height:1.15;margin:0}h2{font-size:1.3rem;margin:0}h3{font-size:1.05rem;margin:0}p{margin:0}
+.eyebrow{font-size:.8rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.target{background:var(--goldbg);border-left:4px solid var(--gold);border-radius:4px;padding:12px 14px}
+.steps{margin:0;padding-left:1.2em}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tab{font:inherit;font-weight:700;text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer}
+.tab small{display:block;font-weight:400;color:var(--muted)}
+.tab[aria-selected=true]{border-color:var(--accent);background:#dff1f4}
+button{font:inherit;font-weight:700;padding:11px 18px;border-radius:8px;border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{border:1px solid var(--line);padding:6px 9px;text-align:left}th{background:#e6eff0}
+.scroll{overflow-x:auto}
+.try{border:2px dashed var(--accent);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f6fbfb}
+.ans{background:var(--goodbg);border-left:4px solid var(--good);padding:8px 12px;border-radius:4px}
+textarea,input[type=text]{font:inherit;width:100%;padding:10px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:100px;resize:vertical}
+label{font-weight:700;display:block;margin-bottom:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.status{color:var(--good);font-weight:700}
+.big{font-size:1.1rem}
+</style></head><body>
+<div class="wrap">
+<div>
+  <div class="eyebrow">Unit 5 · Lesson 7 (Day 74) · Earth's Changing Surface</div>
+  <h1>Mid-Unit Review: Building Up and Tearing Down</h1>
+</div>
+<div class="card">
+  <h2>How this works</h2>
+  <ol class="steps">
+    <li>Finish your <b>Warm-Up A</b> first.</li>
+    <li>Pick the review below. Scored <b>below a 3</b> on a target? Do that target's review. Scored <b>3 or 4 on both</b>? Do the extension.</li>
+    <li>Read, try the quick checks, then type your answers in the boxes at the bottom.</li>
+    <li>Press <b>Copy my answers</b>, go to your assignment in Canvas, and <b>paste</b> into the text box. Submit.</li>
+  </ol>
+</div>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="content" class="wrap" style="gap:16px"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var SETS={
+ r51:{tab:"Review 5.1",sub:"Landforms built by internal processes",canvas:"Unit 5 Review 5.1: Landforms built by internal processes",
+  target:"<b>Learning target 5.1:</b> I can identify landforms built by internal processes: mountains, volcanoes, rift valleys, ridges, and trenches.",
+  read:"Textbook Module 16, Lesson 2: Orogeny (pp. 427-433).",
+  sections:[
+   {h:"1. Internal processes build landforms",html:'<div class="scroll"><table><tr><th>Landform</th><th>Internal process</th><th>Boundary</th><th>Example</th></tr><tr><td>Mountain range</td><td>Collision</td><td>Convergent</td><td>Himalayas</td></tr><tr><td>Rift valley</td><td>Pulling apart</td><td>Divergent</td><td>East African Rift</td></tr><tr><td>Volcano</td><td>Rising magma</td><td>Convergent or hot spot</td><td>Mount Fuji; Hawaii</td></tr><tr><td>Mid-ocean ridge</td><td>New crust forms</td><td>Divergent</td><td>Mid-Atlantic Ridge</td></tr><tr><td>Trench</td><td>A plate sinks</td><td>Convergent</td><td>Mariana Trench</td></tr></table></div><p><b>Memory trick:</b> <i>Internal = from inside Earth. Plates push, pull, or sink, and magma rises.</i></p>',
+    q:"Two continents collide. What forms?",a:"A mountain range, like the Himalayas."},
+   {h:"2. Ocean-floor features",html:"<p>Ridges, trenches, and seamounts are built by the same internal processes. A <b>ridge</b> forms where plates pull apart. A <b>trench</b> forms where a plate sinks. A <b>seamount</b> is an underwater volcano that does not reach the surface.</p>",
+    q:"Which ocean-floor feature is an underwater volcano?",a:"A seamount."},
+   {h:"3. Internal or surface?",html:"<p>Landforms like deltas and dunes are built by <b>surface</b> processes (deposition). Mountains, volcanoes, rift valleys, ridges, and trenches are built by <b>internal</b> processes.</p>",
+    q:"Is a delta built by an internal process?",a:"No. A delta is built by deposition, a surface process."}],
+  qs:["Name three landforms built by internal processes and the process that builds each one.","Tell how each forms: mid-ocean ridge, trench, seamount.","Why does the summit of Mount Everest contain fossils of sea animals?"]},
+ r52:{tab:"Review 5.2",sub:"Weathering, erosion, and deposition",canvas:"Unit 5 Review 5.2: Weathering, erosion, and deposition",
+  target:"<b>Learning target 5.2:</b> I can describe how weathering, erosion, and deposition wear down and reshape landforms.",
+  read:"Textbook Module 5, Lesson 1: Weathering (pp. 112-118) and Lesson 2: Erosion and Deposition (pp. 119-123).",
+  sections:[
+   {h:"1. Weathering breaks rock down",html:'<div class="scroll"><table><tr><th>Type</th><th>What happens</th><th>Examples</th></tr><tr><td>Mechanical</td><td>Breaks rock into smaller pieces; the rock stays the same material</td><td>Frost wedging, plant roots, abrasion</td></tr><tr><td>Chemical</td><td>Changes the rock itself</td><td>Dissolving in water, rusting, acid rain</td></tr></table></div><p><b>More surface area = faster weathering.</b></p>',
+    q:"Ice splits a rock into pieces. Which type of weathering?",a:"Mechanical (frost wedging)."},
+   {h:"2. Erosion moves it",html:"<p><b>Erosion</b> is the movement of weathered rock and soil by water, wind, ice, or gravity. Weathering breaks it; erosion carries it away.</p>",
+    q:"A stream carries sand downstream. Weathering or erosion?",a:"Erosion."},
+   {h:"3. Deposition drops it",html:"<p><b>Deposition</b> happens when moving sediment slows down and is dropped. Rivers build <b>deltas</b>, wind builds <b>dunes</b>, and melting glaciers leave <b>moraines</b>.</p>",
+    q:"A river meets the ocean and drops its sand. What forms?",a:"A delta."}],
+  qs:["Explain the difference between weathering and erosion.","Give one example of mechanical weathering and one example of chemical weathering.","Describe how a delta forms. Use the words erosion and deposition."]},
+ ext:{tab:"Extension",sub:"Grand Canyon, a River's Rock Clock",canvas:"Unit 5 Extension: Grand Canyon, a River's Rock Clock",
+  target:"<b>Extension</b> for targets 5.3 and 5.4. For students who scored a 3 or 4 on both warm-up targets.",
+  read:null,
+  intro:"<p>The Colorado River has cut the Grand Canyon about <b>1,800 m</b> deep at its deepest point. Most scientists estimate the river cut through the rock over about <b>5 million years</b>, as the Colorado Plateau was slowly pushed up.</p>",
+  sections:[
+   {h:"Part 1: The rate",html:"<p>Rate = distance ÷ time. Convert to millimeters per year. (1,800 m = 1,800,000 mm.)</p><p>1,800,000 mm ÷ 5,000,000 years = ______ mm per year.</p>",q:"Work it out, then check.",a:"About 0.36 mm per year."},
+   {h:"Part 2: Compare",html:"<p>Mount Everest rises about 4 mm per year. How many times faster is Everest's rise than the canyon's cutting?</p>",q:"Work it out, then check.",a:"4 ÷ 0.36 is about 11 times faster."},
+   {h:"Part 3: Two forces",html:"<p>The plateau was lifted (internal) and the river cut into it (surface). If the river cut at the same rate for 1 million more years, how much deeper would the canyon be?</p>",q:"Work it out, then check.",a:"0.36 mm × 1,000,000 years = 360,000 mm = 360 m."}],
+  qs:["Show your rate calculation for Part 1.","Is the canyon's rate fast or slow? Which time scale does it match?","Explain how uplift and river erosion both helped make the Grand Canyon."]}
+};
+var ORDER=["r51","r52","ext"],cur=null;
+function store(k,v){try{if(v===undefined)return localStorage.getItem("u5l7_"+k)||"";localStorage.setItem("u5l7_"+k,v)}catch(e){return ""}}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e}
+var tabs=document.getElementById("tabs"),content=document.getElementById("content");
+ORDER.forEach(function(k){
+  var b=el("button","tab",SETS[k].tab+"<small>"+SETS[k].sub+"</small>");
+  b.setAttribute("role","tab");b.id="tab-"+k;
+  b.onclick=function(){show(k)};tabs.appendChild(b)});
+function show(k){
+  cur=k;var S=SETS[k];
+  ORDER.forEach(function(o){document.getElementById("tab-"+o).setAttribute("aria-selected",o===k)});
+  content.innerHTML="";
+  var head=el("div","card");head.appendChild(el("h2","",S.tab+": "+S.sub));
+  head.appendChild(el("div","target",S.target));
+  if(S.read)head.appendChild(el("p","","<b>Read:</b> "+S.read));
+  if(S.intro)head.appendChild(el("div","",S.intro));
+  content.appendChild(head);
+  S.sections.forEach(function(s){
+    var c=el("div","card");c.appendChild(el("h3","",s.h));c.appendChild(el("div","",s.html));
+    var t=el("div","try");t.appendChild(el("p","","<b>Try it:</b> "+s.q));
+    var ans=el("div","ans","<b>Answer:</b> "+s.a);ans.hidden=true;
+    var b=el("button","ghost","Check my answer");b.style.alignSelf="flex-start";
+    b.onclick=function(){ans.hidden=!ans.hidden;b.textContent=ans.hidden?"Check my answer":"Hide answer"};
+    t.appendChild(b);t.appendChild(ans);c.appendChild(t);content.appendChild(c)});
+  var sub=el("div","card");sub.appendChild(el("h2","","Show what you know (turn this in)"));
+  var nm=el("div");nm.appendChild(el("label","","Your name"));
+  var ni=el("input");ni.type="text";ni.id="nm";ni.autocomplete="name";ni.value=store("name");
+  ni.oninput=function(){store("name",ni.value)};nm.appendChild(ni);sub.appendChild(nm);
+  var tas=[];
+  S.qs.forEach(function(q,i){
+    var d=el("div");var l=el("label","",(i+1)+". "+q);l.htmlFor="q"+i;d.appendChild(l);
+    var ta=el("textarea");ta.id="q"+i;ta.value=store(k+i);
+    ta.oninput=function(){store(k+i,ta.value);status.textContent=""};tas.push(ta);d.appendChild(ta);sub.appendChild(d)});
+  var row=el("div","row"),cp=el("button","big","Copy my answers"),status=el("span","status");
+  row.appendChild(cp);row.appendChild(status);sub.appendChild(row);
+  var out=el("textarea");out.readOnly=true;out.hidden=true;out.setAttribute("aria-label","Your answers, ready to copy");sub.appendChild(out);
+  var how=el("p","","<b>Next:</b> open <b>“"+S.canvas+"”</b> in Canvas, click <b>Start Assignment</b>, paste into the text box, and press <b>Submit</b>.");
+  sub.appendChild(how);
+  cp.onclick=function(){
+    var txt=S.canvas+"\nName: "+(ni.value||"(no name)")+"\n\n";
+    S.qs.forEach(function(q,i){txt+=(i+1)+". "+q+"\n"+(tas[i].value||"(no answer)")+"\n\n"});
+    out.value=txt.trim();
+    function fallback(){out.hidden=false;out.focus();out.select();status.textContent="Press Ctrl+C (or Cmd+C) to copy the selected text."}
+    try{navigator.clipboard.writeText(out.value).then(function(){status.textContent="Copied! Now paste it into Canvas."},fallback)}catch(e){fallback()}};
+  content.appendChild(sub);
+  try{history.replaceState(null,"","#"+k)}catch(e){}
+}
+var h=(location.hash||"").slice(1);show(SETS[h]?h:"r51");
+})();
+</script></body></html>
